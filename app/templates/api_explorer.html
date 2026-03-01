@@ -145,6 +145,24 @@
     color: white;
     border-color: #667eea;
 }
+.randomize-btn {
+    background: #28a745;
+    border: 1px solid #28a745;
+    color: white;
+    padding: 8px 15px;
+    border-radius: 5px;
+    margin: 5px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+.randomize-btn:hover {
+    background: #218838;
+    border-color: #1e7e34;
+}
+.randomize-btn::before {
+    content: "🎲 ";
+}
 .header-input {
     display: flex;
     gap: 10px;
@@ -227,6 +245,14 @@
                         <button class="example-btn" onclick="loadExample('checkout')">Checkout</button>
                         <button class="example-btn" onclick="loadExample('reset')">Password Reset</button>
                     </div>
+                    <label style="margin-top: 15px;">Generate Random Data:</label>
+                    <div>
+                        <button class="randomize-btn" onclick="randomizeOrder()">Random Order</button>
+                        <button class="randomize-btn" onclick="randomizeCart()">Random Cart Item</button>
+                        <button class="randomize-btn" onclick="randomizeCheckout()">Random Checkout</button>
+                        <button class="randomize-btn" onclick="randomizeReset()">Random Email</button>
+                        <button class="randomize-btn" onclick="randomizeSession()">New Session ID</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -300,6 +326,237 @@ const examples = {
         }, null, 2)
     }
 };
+
+// =====================================================
+// Mock Data Generator - Realistic E-Commerce Data
+// =====================================================
+
+const mockData = {
+    // Product catalog
+    products: [
+        { id: "prod_001", name: "Wireless Bluetooth Headphones", price: 79.99 },
+        { id: "prod_002", name: "USB-C Charging Cable 6ft", price: 14.99 },
+        { id: "prod_003", name: "Laptop Stand Aluminum", price: 49.99 },
+        { id: "prod_004", name: "Mechanical Keyboard RGB", price: 129.99 },
+        { id: "prod_005", name: "Wireless Mouse Ergonomic", price: 34.99 },
+        { id: "prod_006", name: "Monitor Light Bar", price: 59.99 },
+        { id: "prod_007", name: "Webcam 1080p HD", price: 69.99 },
+        { id: "prod_008", name: "USB Hub 7-Port", price: 29.99 },
+        { id: "prod_009", name: "Phone Stand Adjustable", price: 19.99 },
+        { id: "prod_010", name: "Desk Organizer Set", price: 24.99 },
+        { id: "prod_011", name: "Blue Light Glasses", price: 39.99 },
+        { id: "prod_012", name: "Portable SSD 1TB", price: 109.99 },
+        { id: "prod_013", name: "Noise Canceling Earbuds", price: 149.99 },
+        { id: "prod_014", name: "Smart Watch Fitness", price: 199.99 },
+        { id: "prod_015", name: "Tablet Stylus Pen", price: 29.99 },
+        { id: "prod_016", name: "Power Bank 20000mAh", price: 44.99 },
+        { id: "prod_017", name: "Cable Management Kit", price: 16.99 },
+        { id: "prod_018", name: "Screen Protector 2-Pack", price: 12.99 },
+        { id: "prod_019", name: "Wireless Charger Pad", price: 24.99 },
+        { id: "prod_020", name: "Gaming Mouse Pad XL", price: 19.99 }
+    ],
+
+    // Customer first names
+    firstNames: [
+        "James", "Mary", "John", "Patricia", "Robert", "Jennifer", "Michael", "Linda",
+        "William", "Elizabeth", "David", "Barbara", "Richard", "Susan", "Joseph", "Jessica",
+        "Thomas", "Sarah", "Christopher", "Karen", "Charles", "Nancy", "Daniel", "Lisa",
+        "Matthew", "Betty", "Anthony", "Margaret", "Mark", "Sandra", "Donald", "Ashley",
+        "Steven", "Kimberly", "Paul", "Emily", "Andrew", "Donna", "Joshua", "Michelle"
+    ],
+
+    // Customer last names
+    lastNames: [
+        "Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis",
+        "Rodriguez", "Martinez", "Hernandez", "Lopez", "Gonzalez", "Wilson", "Anderson",
+        "Thomas", "Taylor", "Moore", "Jackson", "Martin", "Lee", "Perez", "Thompson",
+        "White", "Harris", "Sanchez", "Clark", "Ramirez", "Lewis", "Robinson", "Walker",
+        "Young", "Allen", "King", "Wright", "Scott", "Torres", "Nguyen", "Hill", "Flores"
+    ],
+
+    // Street names
+    streets: [
+        "Main Street", "Oak Avenue", "Maple Drive", "Cedar Lane", "Pine Road",
+        "Elm Street", "Washington Boulevard", "Park Place", "Lake View Drive",
+        "Highland Avenue", "Forest Road", "River Street", "Sunset Boulevard",
+        "Mountain View Lane", "Valley Road", "Spring Street", "Meadow Lane",
+        "Church Street", "Mill Road", "School Street", "North Avenue", "South Street",
+        "East Boulevard", "West Drive", "Center Street", "Market Street", "Broadway"
+    ],
+
+    // Cities with states
+    cities: [
+        { city: "New York", state: "NY", zip: "10001" },
+        { city: "Los Angeles", state: "CA", zip: "90001" },
+        { city: "Chicago", state: "IL", zip: "60601" },
+        { city: "Houston", state: "TX", zip: "77001" },
+        { city: "Phoenix", state: "AZ", zip: "85001" },
+        { city: "Philadelphia", state: "PA", zip: "19101" },
+        { city: "San Antonio", state: "TX", zip: "78201" },
+        { city: "San Diego", state: "CA", zip: "92101" },
+        { city: "Dallas", state: "TX", zip: "75201" },
+        { city: "San Jose", state: "CA", zip: "95101" },
+        { city: "Austin", state: "TX", zip: "78701" },
+        { city: "Jacksonville", state: "FL", zip: "32099" },
+        { city: "Fort Worth", state: "TX", zip: "76101" },
+        { city: "Columbus", state: "OH", zip: "43085" },
+        { city: "Charlotte", state: "NC", zip: "28201" },
+        { city: "Seattle", state: "WA", zip: "98101" },
+        { city: "Denver", state: "CO", zip: "80201" },
+        { city: "Boston", state: "MA", zip: "02101" },
+        { city: "Portland", state: "OR", zip: "97201" },
+        { city: "Atlanta", state: "GA", zip: "30301" }
+    ],
+
+    // Email domains
+    emailDomains: [
+        "gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com",
+        "protonmail.com", "mail.com", "aol.com", "zoho.com", "fastmail.com"
+    ]
+};
+
+// Utility functions
+function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function randomChoice(arr) {
+    return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function randomChoices(arr, count) {
+    const shuffled = [...arr].sort(() => 0.5 - Math.random());
+    return shuffled.slice(0, count);
+}
+
+function generateEmail(firstName, lastName) {
+    const domain = randomChoice(mockData.emailDomains);
+    const formats = [
+        `${firstName.toLowerCase()}.${lastName.toLowerCase()}@${domain}`,
+        `${firstName.toLowerCase()}${lastName.toLowerCase()}@${domain}`,
+        `${firstName.toLowerCase()}_${lastName.toLowerCase()}@${domain}`,
+        `${firstName.toLowerCase()}${randomInt(1, 99)}@${domain}`,
+        `${firstName.charAt(0).toLowerCase()}${lastName.toLowerCase()}@${domain}`
+    ];
+    return randomChoice(formats);
+}
+
+function generateAddress() {
+    const streetNum = randomInt(100, 9999);
+    const street = randomChoice(mockData.streets);
+    const location = randomChoice(mockData.cities);
+    const apt = Math.random() > 0.7 ? `, Apt ${randomInt(1, 999)}` : "";
+
+    return {
+        street: `${streetNum} ${street}${apt}`,
+        city: location.city,
+        state: location.state,
+        zip: location.zip
+    };
+}
+
+function generateCreditCard() {
+    // Generate fake credit card number (Visa format for demo)
+    const prefix = "4";
+    let number = prefix;
+    for (let i = 0; i < 15; i++) {
+        number += randomInt(0, 9);
+    }
+    return number;
+}
+
+function generateSessionId() {
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    let id = 'session_';
+    for (let i = 0; i < 12; i++) {
+        id += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    return id;
+}
+
+// Random data generators for each form type
+function randomizeOrder() {
+    const firstName = randomChoice(mockData.firstNames);
+    const lastName = randomChoice(mockData.lastNames);
+    const email = generateEmail(firstName, lastName);
+    const address = generateAddress();
+
+    // Pick 1-4 random products
+    const numProducts = randomInt(1, 4);
+    const products = randomChoices(mockData.products, numProducts);
+    const items = products.map(p => ({
+        product_id: p.id,
+        name: p.name,
+        quantity: randomInt(1, 3),
+        price: p.price
+    }));
+
+    const orderData = {
+        items: items,
+        shipping_address: address,
+        customer_email: email
+    };
+
+    document.getElementById('endpoint').value = 'POST|/api/orders|order';
+    updateEndpoint();
+    document.getElementById('requestBody').value = JSON.stringify(orderData, null, 2);
+}
+
+function randomizeCart() {
+    const product = randomChoice(mockData.products);
+
+    const cartItem = {
+        product_id: product.id,
+        name: product.name,
+        quantity: randomInt(1, 5),
+        price: product.price
+    };
+
+    document.getElementById('endpoint').value = 'POST|/api/cart/items|cart';
+    updateEndpoint();
+    document.getElementById('requestBody').value = JSON.stringify(cartItem, null, 2);
+
+    // Also randomize session ID
+    document.getElementById('sessionValue').value = generateSessionId();
+}
+
+function randomizeCheckout() {
+    const firstName = randomChoice(mockData.firstNames);
+    const lastName = randomChoice(mockData.lastNames);
+    const email = generateEmail(firstName, lastName);
+    const address = generateAddress();
+    const creditCard = generateCreditCard();
+
+    const checkoutData = {
+        shipping_address: address,
+        payment_method: creditCard,
+        customer_email: email
+    };
+
+    document.getElementById('endpoint').value = 'POST|/api/checkout|checkout';
+    updateEndpoint();
+    document.getElementById('requestBody').value = JSON.stringify(checkoutData, null, 2);
+
+    // Keep same session ID so cart items are used
+}
+
+function randomizeReset() {
+    const firstName = randomChoice(mockData.firstNames);
+    const lastName = randomChoice(mockData.lastNames);
+    const email = generateEmail(firstName, lastName);
+
+    const resetData = {
+        email: email
+    };
+
+    document.getElementById('endpoint').value = 'POST|/api/auth/password-reset/request|reset-request';
+    updateEndpoint();
+    document.getElementById('requestBody').value = JSON.stringify(resetData, null, 2);
+}
+
+function randomizeSession() {
+    document.getElementById('sessionValue').value = generateSessionId();
+}
 
 function updateEndpoint() {
     const select = document.getElementById('endpoint');
