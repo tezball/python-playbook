@@ -172,6 +172,42 @@ curl -X POST http://localhost:5000/api/checkout \
 - **Gunicorn** - WSGI server
 - **Docker** - Containerization
 
+## Testing
+
+The project includes comprehensive tests using pytest.
+
+### Run Tests
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Run all tests
+pytest
+
+# Run with verbose output
+pytest -v
+
+# Run with coverage report
+pytest --cov=app --cov-report=html
+```
+
+### Test Structure
+
+```
+tests/
+├── conftest.py              # Shared fixtures (app, client, sample data)
+├── unit/                    # Unit tests for domain models
+│   └── test_order_models.py
+└── integration/             # API endpoint tests
+    ├── test_orders_api.py
+    ├── test_cart_api.py
+    ├── test_auth_api.py
+    └── test_health_api.py
+```
+
+See [docs/testing.md](docs/testing.md) for detailed testing documentation.
+
 ## Learning Topics Covered
 
 1. **Domain-Driven Design (DDD)**: Layered architecture with clear boundaries
@@ -181,6 +217,7 @@ curl -X POST http://localhost:5000/api/checkout \
 5. **Flask Blueprints**: Modular route organization
 6. **Repository Pattern**: Abstracted data access
 7. **Service Layer**: Business logic encapsulation
+8. **Testing**: Unit and integration tests with pytest
 
 ## Development
 
