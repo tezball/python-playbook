@@ -111,6 +111,59 @@ th {
     padding: 15px;
     margin: 15px 0;
 }
+/* Collapsible Code Blocks */
+.code-collapse {
+    margin: 15px 0;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    overflow: hidden;
+}
+.code-collapse-header {
+    background: #f8f9fa;
+    padding: 10px 15px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'Monaco', 'Menlo', monospace;
+    font-size: 0.9rem;
+    color: #495057;
+    transition: background 0.2s;
+    user-select: none;
+}
+.code-collapse-header:hover {
+    background: #e9ecef;
+}
+.code-collapse-header .toggle-icon {
+    font-size: 0.8rem;
+    transition: transform 0.2s;
+    color: #667eea;
+}
+.code-collapse-header.open .toggle-icon {
+    transform: rotate(90deg);
+}
+.code-collapse-content {
+    display: none;
+    border-top: 1px solid #ddd;
+}
+.code-collapse-content.open {
+    display: block;
+}
+.code-collapse-content pre {
+    margin: 0;
+    border-radius: 0;
+}
+.code-type-badge {
+    background: #667eea;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 0.75rem;
+    margin-right: 10px;
+}
+.code-type-badge.curl {
+    background: #28a745;
+}
 {% endblock %}
 
 {% block content %}
@@ -195,7 +248,13 @@ th {
             <span class="endpoint-path">/api/orders</span>
             <p class="endpoint-desc">Retrieve a list of all orders with optional filtering.</p>
         </div>
-        <pre><code># Python requests example
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge">Python</span>View Code Example</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># Python requests example
 import requests
 
 # Get all orders
@@ -204,6 +263,8 @@ orders = response.json()
 
 # Filter by status
 response = requests.get("http://localhost:5000/api/orders?status=pending&limit=5")</code></pre>
+            </div>
+        </div>
 
         <h3>Create an Order</h3>
         <div class="endpoint">
@@ -211,7 +272,13 @@ response = requests.get("http://localhost:5000/api/orders?status=pending&limit=5
             <span class="endpoint-path">/api/orders</span>
             <p class="endpoint-desc">Create a new order. Returns 201 Created on success.</p>
         </div>
-        <pre><code># Create a new order
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge">Python</span>View Code Example</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># Create a new order
 order_data = {
     "items": [
         {"product_id": "prod_001", "name": "Widget", "quantity": 2, "price": 29.99},
@@ -232,6 +299,8 @@ response = requests.post(
 )
 new_order = response.json()
 print(f"Order created: {new_order['order_id']}")</code></pre>
+            </div>
+        </div>
 
         <h3>Get a Specific Order</h3>
         <div class="endpoint">
@@ -239,7 +308,13 @@ print(f"Order created: {new_order['order_id']}")</code></pre>
             <span class="endpoint-path">/api/orders/{order_id}</span>
             <p class="endpoint-desc">Retrieve a single order by its ID.</p>
         </div>
-        <pre><code># Get order details
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge">Python</span>View Code Example</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># Get order details
 order_id = "ord_abc12345"
 response = requests.get(f"http://localhost:5000/api/orders/{order_id}")
 
@@ -247,6 +322,8 @@ if response.status_code == 200:
     order = response.json()
 elif response.status_code == 404:
     print("Order not found")</code></pre>
+            </div>
+        </div>
 
         <h3>Update an Order (Full Replacement)</h3>
         <div class="endpoint">
@@ -254,7 +331,13 @@ elif response.status_code == 404:
             <span class="endpoint-path">/api/orders/{order_id}</span>
             <p class="endpoint-desc">Replace the entire order. All fields must be provided.</p>
         </div>
-        <pre><code># Full update - replaces entire order
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge">Python</span>View Code Example</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># Full update - replaces entire order
 updated_order = {
     "items": [
         {"product_id": "prod_003", "name": "New Item", "quantity": 1, "price": 99.99}
@@ -273,6 +356,8 @@ response = requests.put(
     f"http://localhost:5000/api/orders/{order_id}",
     json=updated_order
 )</code></pre>
+            </div>
+        </div>
 
         <h3>Update an Order (Partial)</h3>
         <div class="endpoint">
@@ -280,11 +365,19 @@ response = requests.put(
             <span class="endpoint-path">/api/orders/{order_id}</span>
             <p class="endpoint-desc">Update specific fields only. Great for status updates.</p>
         </div>
-        <pre><code># Partial update - only change what's needed
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge">Python</span>View Code Example</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># Partial update - only change what's needed
 response = requests.patch(
     f"http://localhost:5000/api/orders/{order_id}",
     json={"status": "shipped", "notes": "Shipped via FedEx"}
 )</code></pre>
+            </div>
+        </div>
 
         <div class="concept-box">
             <h4>PUT vs PATCH</h4>
@@ -299,13 +392,21 @@ response = requests.patch(
             <span class="endpoint-path">/api/orders/{order_id}</span>
             <p class="endpoint-desc">Cancel/delete an order. Returns 204 No Content on success.</p>
         </div>
-        <pre><code># Delete an order
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge">Python</span>View Code Example</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># Delete an order
 response = requests.delete(f"http://localhost:5000/api/orders/{order_id}")
 
 if response.status_code == 204:
     print("Order deleted successfully")
 elif response.status_code == 404:
     print("Order not found")</code></pre>
+            </div>
+        </div>
     </section>
 
     <!-- Checkout Flow Section -->
@@ -319,7 +420,13 @@ elif response.status_code == 404:
             <span class="endpoint-path">/api/cart/items</span>
             <p class="endpoint-desc">Add a product to the shopping cart.</p>
         </div>
-        <pre><code># Add items to cart
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge">Python</span>View Code Example</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># Add items to cart
 headers = {"X-Session-ID": "session_abc123"}
 
 # Add first item
@@ -345,6 +452,8 @@ response = requests.post(
         "price": 19.99
     }
 )</code></pre>
+            </div>
+        </div>
 
         <h3>Step 2: View Cart</h3>
         <div class="endpoint">
@@ -352,13 +461,21 @@ response = requests.post(
             <span class="endpoint-path">/api/cart</span>
             <p class="endpoint-desc">Get current cart contents and totals.</p>
         </div>
-        <pre><code># View cart
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge">Python</span>View Code Example</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># View cart
 response = requests.get(
     "http://localhost:5000/api/cart",
     headers=headers
 )
 cart = response.json()
 print(f"Subtotal: ${cart['subtotal']}")</code></pre>
+            </div>
+        </div>
 
         <h3>Step 3: Remove Item (Optional)</h3>
         <div class="endpoint">
@@ -366,11 +483,19 @@ print(f"Subtotal: ${cart['subtotal']}")</code></pre>
             <span class="endpoint-path">/api/cart/items/{product_id}</span>
             <p class="endpoint-desc">Remove a specific item from the cart.</p>
         </div>
-        <pre><code># Remove item from cart
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge">Python</span>View Code Example</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># Remove item from cart
 response = requests.delete(
     "http://localhost:5000/api/cart/items/prod_002",
     headers=headers
 )</code></pre>
+            </div>
+        </div>
 
         <h3>Step 4: Checkout</h3>
         <div class="endpoint">
@@ -378,7 +503,13 @@ response = requests.delete(
             <span class="endpoint-path">/api/checkout</span>
             <p class="endpoint-desc">Process the checkout and create an order.</p>
         </div>
-        <pre><code># Complete checkout
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge">Python</span>View Code Example</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># Complete checkout
 checkout_data = {
     "shipping_address": {
         "street": "123 Main St",
@@ -398,6 +529,8 @@ response = requests.post(
 
 result = response.json()
 print(f"Order placed! Confirmation: {result['confirmation_number']}")</code></pre>
+            </div>
+        </div>
     </section>
 
     <!-- Password Reset Section -->
@@ -416,7 +549,13 @@ print(f"Order placed! Confirmation: {result['confirmation_number']}")</code></pr
             <span class="endpoint-path">/api/auth/password-reset/request</span>
             <p class="endpoint-desc">Request a password reset. Always returns success for security.</p>
         </div>
-        <pre><code># Request password reset
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge">Python</span>View Code Example</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># Request password reset
 response = requests.post(
     "http://localhost:5000/api/auth/password-reset/request",
     json={"email": "user@example.com"}
@@ -425,6 +564,8 @@ response = requests.post(
 result = response.json()
 # In demo mode, we get the token back
 reset_token = result.get("demo_token")</code></pre>
+            </div>
+        </div>
 
         <div class="concept-box">
             <h4>Why Always Return Success?</h4>
@@ -437,13 +578,21 @@ reset_token = result.get("demo_token")</code></pre>
             <span class="endpoint-path">/api/auth/password-reset/validate</span>
             <p class="endpoint-desc">Check if a reset token is valid.</p>
         </div>
-        <pre><code># Validate the token
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge">Python</span>View Code Example</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># Validate the token
 response = requests.get(
     f"http://localhost:5000/api/auth/password-reset/validate?token={reset_token}"
 )
 
 if response.json().get("valid"):
     print("Token is valid, proceed with reset")</code></pre>
+            </div>
+        </div>
 
         <h3>Step 3: Set New Password</h3>
         <div class="endpoint">
@@ -451,7 +600,13 @@ if response.json().get("valid"):
             <span class="endpoint-path">/api/auth/password-reset/confirm</span>
             <p class="endpoint-desc">Set the new password using the reset token.</p>
         </div>
-        <pre><code># Set new password
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge">Python</span>View Code Example</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># Set new password
 response = requests.post(
     "http://localhost:5000/api/auth/password-reset/confirm",
     json={
@@ -463,6 +618,8 @@ response = requests.post(
 
 if response.status_code == 200:
     print("Password reset successful!")</code></pre>
+            </div>
+        </div>
     </section>
 
     <!-- Try It Section -->
@@ -475,24 +632,54 @@ if response.status_code == 200:
         </div>
 
         <h3>Create an Order</h3>
-        <pre><code>curl -X POST http://localhost:5000/api/orders \
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge curl">cURL</span>View Command</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code>curl -X POST http://localhost:5000/api/orders \
   -H "Content-Type: application/json" \
   -d '{
     "items": [{"product_id": "prod_001", "name": "Test Item", "quantity": 1, "price": 29.99}],
     "shipping_address": {"street": "123 Test St", "city": "Test City", "state": "TS", "zip": "12345"},
     "customer_email": "test@example.com"
   }'</code></pre>
+            </div>
+        </div>
 
         <h3>List Orders</h3>
-        <pre><code>curl http://localhost:5000/api/orders</code></pre>
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge curl">cURL</span>View Command</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code>curl http://localhost:5000/api/orders</code></pre>
+            </div>
+        </div>
 
         <h3>Update Order Status</h3>
-        <pre><code>curl -X PATCH http://localhost:5000/api/orders/ORDER_ID_HERE \
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge curl">cURL</span>View Command</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code>curl -X PATCH http://localhost:5000/api/orders/ORDER_ID_HERE \
   -H "Content-Type: application/json" \
   -d '{"status": "shipped"}'</code></pre>
+            </div>
+        </div>
 
         <h3>Complete Checkout Flow</h3>
-        <pre><code># Add to cart
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge curl">cURL</span>View Commands</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code># Add to cart
 curl -X POST http://localhost:5000/api/cart/items \
   -H "Content-Type: application/json" \
   -H "X-Session-ID: my-session" \
@@ -510,9 +697,19 @@ curl -X POST http://localhost:5000/api/checkout \
     "payment_method": "4242424242424242",
     "customer_email": "test@example.com"
   }'</code></pre>
+            </div>
+        </div>
 
         <h3>Health Check</h3>
-        <pre><code>curl http://localhost:5000/health</code></pre>
+        <div class="code-collapse">
+            <div class="code-collapse-header" onclick="toggleCode(this)">
+                <span><span class="code-type-badge curl">cURL</span>View Command</span>
+                <span class="toggle-icon">&#9654;</span>
+            </div>
+            <div class="code-collapse-content">
+                <pre><code>curl http://localhost:5000/health</code></pre>
+            </div>
+        </div>
     </section>
 
     <!-- HTTP Status Codes Reference -->
@@ -567,4 +764,29 @@ curl -X POST http://localhost:5000/api/checkout \
         </table>
     </section>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleCode(header) {
+    header.classList.toggle('open');
+    const content = header.nextElementSibling;
+    content.classList.toggle('open');
+}
+
+// Optional: Add "Expand All" / "Collapse All" functionality
+function expandAllCode() {
+    document.querySelectorAll('.code-collapse-header').forEach(header => {
+        header.classList.add('open');
+        header.nextElementSibling.classList.add('open');
+    });
+}
+
+function collapseAllCode() {
+    document.querySelectorAll('.code-collapse-header').forEach(header => {
+        header.classList.remove('open');
+        header.nextElementSibling.classList.remove('open');
+    });
+}
+</script>
 {% endblock %}
