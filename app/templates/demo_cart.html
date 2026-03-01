@@ -1,0 +1,647 @@
+{% extends "base.html" %}
+
+{% block title %}Cart & Checkout Demo - Flask E-Commerce{% endblock %}
+
+{% block extra_styles %}
+.demo-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px 20px;
+    text-align: center;
+}
+.demo-header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+.demo-header p { font-size: 1.2rem; opacity: 0.9; }
+.session-bar {
+    background: #1a1a2e;
+    color: white;
+    padding: 12px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+.session-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.session-badge {
+    background: #667eea;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-family: monospace;
+    font-size: 0.9rem;
+}
+.demo-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin: 30px 0;
+}
+@media (max-width: 1000px) {
+    .demo-container { grid-template-columns: 1fr; }
+}
+.panel {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+.panel-header {
+    background: #f8f9fa;
+    padding: 15px 20px;
+    border-bottom: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.panel-header h2 { margin: 0; font-size: 1.3rem; color: #333; }
+.panel-header.dark { background: #1a1a2e; color: white; }
+.panel-header.dark h2 { color: white; }
+.panel-body { padding: 25px; }
+.form-group { margin-bottom: 15px; }
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 600;
+    color: #444;
+    font-size: 0.9rem;
+}
+.form-group input, .form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 0.95rem;
+    box-sizing: border-box;
+}
+.form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: #667eea;
+}
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+.form-row-3 {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 15px;
+}
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-primary { background: #667eea; color: white; }
+.btn-primary:hover { background: #5a6fd6; }
+.btn-success { background: #28a745; color: white; }
+.btn-success:hover { background: #218838; }
+.btn-secondary { background: #6c757d; color: white; }
+.btn-secondary:hover { background: #5a6268; }
+.btn-danger { background: #dc3545; color: white; }
+.btn-danger:hover { background: #c82333; }
+.btn-sm { padding: 8px 16px; font-size: 0.9rem; }
+.btn-block { width: 100%; }
+.btn-group { display: flex; gap: 10px; margin-top: 20px; }
+.cart-items {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+    min-height: 150px;
+}
+.cart-empty {
+    color: #888;
+    text-align: center;
+    padding: 40px 20px;
+}
+.cart-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    background: white;
+    border-radius: 5px;
+    margin-bottom: 10px;
+    border: 1px solid #eee;
+}
+.cart-item:last-child { margin-bottom: 0; }
+.cart-item-info { flex: 1; }
+.cart-item-name { font-weight: 600; color: #333; }
+.cart-item-details { font-size: 0.85rem; color: #666; margin-top: 3px; }
+.cart-item-price { font-weight: 600; color: #667eea; margin: 0 15px; }
+.cart-totals {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 2px solid #ddd;
+}
+.cart-total-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 1.1rem;
+}
+.cart-total-row.grand-total {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #667eea;
+    border-top: 1px solid #ddd;
+    padding-top: 15px;
+    margin-top: 10px;
+}
+.add-to-cart-section {
+    background: linear-gradient(135deg, #e8eaf6 0%, #f3e5f5 100%);
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 25px;
+}
+.add-to-cart-section h3 {
+    margin: 0 0 15px 0;
+    color: #5e35b1;
+    font-size: 1.1rem;
+}
+.checkout-section {
+    border-top: 3px solid #667eea;
+    padding-top: 25px;
+    margin-top: 25px;
+}
+.checkout-section h3 {
+    color: #333;
+    margin: 0 0 20px 0;
+}
+.result-tabs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+.result-tab {
+    padding: 10px 20px;
+    background: #e9ecef;
+    border: none;
+    border-radius: 5px 5px 0 0;
+    cursor: pointer;
+    font-weight: 500;
+}
+.result-tab.active { background: #2d2d2d; color: white; }
+.result-content {
+    display: none;
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 20px;
+    border-radius: 0 5px 5px 5px;
+    font-family: 'Monaco', 'Menlo', monospace;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    min-height: 300px;
+    max-height: 500px;
+    overflow: auto;
+}
+.result-content.active { display: block; }
+.status-badge {
+    display: inline-block;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+.status-success { background: #d4edda; color: #155724; }
+.status-error { background: #f8d7da; color: #721c24; }
+.status-pending { background: #fff3cd; color: #856404; }
+.event-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+    color: white;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    font-weight: 500;
+}
+.event-banner .pulse {
+    width: 12px;
+    height: 12px;
+    background: #28a745;
+    border-radius: 50%;
+    animation: pulse 1s ease-in-out infinite;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.3); }
+}
+.step-indicator {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: #e9ecef;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    color: #666;
+}
+.step-indicator.active {
+    background: #667eea;
+    color: white;
+}
+{% endblock %}
+
+{% block content %}
+<div class="demo-header">
+    <h1>Cart & Checkout Demo</h1>
+    <p>Add items to cart, view cart contents, and complete checkout</p>
+</div>
+
+<div class="session-bar">
+    <div class="session-info">
+        <span>Session ID:</span>
+        <span class="session-badge" id="sessionId">generating...</span>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="newSession()">New Session</button>
+</div>
+
+<div class="container">
+    <div class="demo-container">
+        <!-- Cart Panel -->
+        <div class="panel">
+            <div class="panel-header">
+                <h2>Shopping Cart</h2>
+                <span class="step-indicator active">Step 1: Add Items</span>
+            </div>
+            <div class="panel-body">
+                <!-- Add to Cart -->
+                <div class="add-to-cart-section">
+                    <h3>Add Product to Cart</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Select Product</label>
+                            <select id="productSelect"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Quantity</label>
+                            <input type="number" id="quantity" value="1" min="1" max="10">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-primary" onclick="addToCart()">Add to Cart</button>
+                        <button class="btn btn-success" onclick="addRandomToCart()">Add Random</button>
+                    </div>
+                </div>
+
+                <!-- Cart Contents -->
+                <div class="form-group">
+                    <label>Cart Contents</label>
+                    <div id="cartItems" class="cart-items">
+                        <div class="cart-empty">Your cart is empty. Add some products!</div>
+                    </div>
+                </div>
+
+                <div class="cart-totals">
+                    <div class="cart-total-row">
+                        <span>Subtotal:</span>
+                        <span>$<span id="subtotal">0.00</span></span>
+                    </div>
+                    <div class="cart-total-row">
+                        <span>Tax (8%):</span>
+                        <span>$<span id="tax">0.00</span></span>
+                    </div>
+                    <div class="cart-total-row grand-total">
+                        <span>Total:</span>
+                        <span>$<span id="total">0.00</span></span>
+                    </div>
+                </div>
+
+                <!-- Checkout Section -->
+                <div class="checkout-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 style="margin: 0;">Checkout</h3>
+                        <span class="step-indicator">Step 2: Complete Order</span>
+                    </div>
+
+                    <form id="checkoutForm" onsubmit="submitCheckout(event)">
+                        <div class="form-group">
+                            <label>Customer Email</label>
+                            <input type="email" id="customerEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Street Address</label>
+                            <input type="text" id="street" required>
+                        </div>
+                        <div class="form-row-3">
+                            <div class="form-group">
+                                <label>City</label>
+                                <input type="text" id="city" required>
+                            </div>
+                            <div class="form-group">
+                                <label>State</label>
+                                <input type="text" id="state" required>
+                            </div>
+                            <div class="form-group">
+                                <label>ZIP</label>
+                                <input type="text" id="zip" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Card Number</label>
+                            <input type="text" id="cardNumber" placeholder="4242424242424242" required>
+                        </div>
+
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary" style="flex: 2;">Complete Checkout</button>
+                            <button type="button" class="btn btn-success" onclick="randomizeCheckout()">Randomize</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="panel">
+            <div class="panel-header dark">
+                <h2>API Activity</h2>
+                <div id="statusBadge"></div>
+            </div>
+            <div class="panel-body">
+                <div class="result-tabs">
+                    <button class="result-tab active" onclick="showTab('request')">Request</button>
+                    <button class="result-tab" onclick="showTab('response')">Response</button>
+                    <button class="result-tab" onclick="showTab('events')">Events</button>
+                </div>
+                <div id="tabRequest" class="result-content active">// Add items to cart or checkout to see API requests</div>
+                <div id="tabResponse" class="result-content">// API responses will appear here</div>
+                <div id="tabEvents" class="result-content">// Kafka events will appear here</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Product catalog
+const products = [
+    { id: "prod_001", name: "Wireless Bluetooth Headphones", price: 79.99 },
+    { id: "prod_002", name: "USB-C Charging Cable 6ft", price: 14.99 },
+    { id: "prod_003", name: "Laptop Stand Aluminum", price: 49.99 },
+    { id: "prod_004", name: "Mechanical Keyboard RGB", price: 129.99 },
+    { id: "prod_005", name: "Wireless Mouse Ergonomic", price: 34.99 },
+    { id: "prod_006", name: "Monitor Light Bar", price: 59.99 },
+    { id: "prod_007", name: "Webcam 1080p HD", price: 69.99 },
+    { id: "prod_008", name: "USB Hub 7-Port", price: 29.99 },
+    { id: "prod_009", name: "Phone Stand Adjustable", price: 19.99 },
+    { id: "prod_010", name: "Desk Organizer Set", price: 24.99 }
+];
+
+const firstNames = ["James", "Mary", "John", "Patricia", "Robert", "Jennifer", "Michael", "Linda", "David", "Sarah"];
+const lastNames = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Wilson", "Taylor"];
+const streets = ["Main Street", "Oak Avenue", "Maple Drive", "Cedar Lane", "Pine Road", "Elm Street", "Park Place"];
+const cities = [
+    { city: "New York", state: "NY", zip: "10001" },
+    { city: "Los Angeles", state: "CA", zip: "90001" },
+    { city: "Chicago", state: "IL", zip: "60601" },
+    { city: "Seattle", state: "WA", zip: "98101" },
+    { city: "Boston", state: "MA", zip: "02101" }
+];
+const emailDomains = ["gmail.com", "yahoo.com", "outlook.com"];
+
+const random = arr => arr[Math.floor(Math.random() * arr.length)];
+const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+let sessionId = '';
+let cartData = { items: [], subtotal: 0 };
+let allEvents = [];
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    const select = document.getElementById('productSelect');
+    select.innerHTML = products.map(p =>
+        `<option value="${p.id}">${p.name} - $${p.price.toFixed(2)}</option>`
+    ).join('');
+
+    newSession();
+    randomizeCheckout();
+});
+
+function newSession() {
+    const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+    sessionId = 'session_';
+    for (let i = 0; i < 12; i++) sessionId += chars[Math.floor(Math.random() * chars.length)];
+
+    document.getElementById('sessionId').textContent = sessionId;
+    cartData = { items: [], subtotal: 0 };
+    allEvents = [];
+    renderCart();
+    document.getElementById('tabRequest').textContent = '// New session started. Add items to cart!';
+    document.getElementById('tabResponse').textContent = '// API responses will appear here';
+    document.getElementById('tabEvents').textContent = '// Kafka events will appear here';
+    document.getElementById('statusBadge').innerHTML = '';
+}
+
+function randomizeCheckout() {
+    const firstName = random(firstNames);
+    const lastName = random(lastNames);
+    const location = random(cities);
+
+    document.getElementById('customerEmail').value = `${firstName.toLowerCase()}.${lastName.toLowerCase()}@${random(emailDomains)}`;
+    document.getElementById('street').value = `${randomInt(100, 9999)} ${random(streets)}`;
+    document.getElementById('city').value = location.city;
+    document.getElementById('state').value = location.state;
+    document.getElementById('zip').value = location.zip;
+
+    let card = '4';
+    for (let i = 0; i < 15; i++) card += randomInt(0, 9);
+    document.getElementById('cardNumber').value = card;
+}
+
+async function addToCart() {
+    const select = document.getElementById('productSelect');
+    const product = products.find(p => p.id === select.value);
+    const quantity = parseInt(document.getElementById('quantity').value) || 1;
+
+    const itemData = {
+        product_id: product.id,
+        name: product.name,
+        quantity: quantity,
+        price: product.price
+    };
+
+    document.getElementById('tabRequest').textContent = JSON.stringify({
+        method: 'POST',
+        url: '/api/cart/items',
+        headers: { 'Content-Type': 'application/json', 'X-Session-ID': sessionId },
+        body: itemData
+    }, null, 2);
+
+    document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-pending">Adding...</span>';
+
+    try {
+        const response = await fetch('/api/cart/items', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Session-ID': sessionId },
+            body: JSON.stringify(itemData)
+        });
+
+        const data = await response.json();
+        document.getElementById('tabResponse').textContent = JSON.stringify(data, null, 2);
+
+        if (response.ok) {
+            document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-success">Added!</span>';
+            cartData = data;
+            renderCart();
+
+            // Add event
+            const event = {
+                event_type: "cart.item_added",
+                timestamp: new Date().toISOString(),
+                topic: "ecommerce.cart",
+                data: { session_id: sessionId, item: itemData, cart_total: data.subtotal }
+            };
+            allEvents.push(event);
+            renderEvents();
+        }
+
+        showTab('response');
+    } catch (err) {
+        document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-error">Failed</span>';
+        document.getElementById('tabResponse').textContent = err.message;
+    }
+}
+
+function addRandomToCart() {
+    const product = random(products);
+    document.getElementById('productSelect').value = product.id;
+    document.getElementById('quantity').value = randomInt(1, 3);
+    addToCart();
+}
+
+function renderCart() {
+    const container = document.getElementById('cartItems');
+    const items = cartData.items || [];
+
+    if (items.length === 0) {
+        container.innerHTML = '<div class="cart-empty">Your cart is empty. Add some products!</div>';
+        document.getElementById('subtotal').textContent = '0.00';
+        document.getElementById('tax').textContent = '0.00';
+        document.getElementById('total').textContent = '0.00';
+        return;
+    }
+
+    container.innerHTML = items.map(item => `
+        <div class="cart-item">
+            <div class="cart-item-info">
+                <div class="cart-item-name">${item.name}</div>
+                <div class="cart-item-details">Qty: ${item.quantity} x $${item.price.toFixed(2)}</div>
+            </div>
+            <span class="cart-item-price">$${(item.quantity * item.price).toFixed(2)}</span>
+        </div>
+    `).join('');
+
+    const subtotal = cartData.subtotal || 0;
+    const tax = subtotal * 0.08;
+    const total = subtotal + tax;
+
+    document.getElementById('subtotal').textContent = subtotal.toFixed(2);
+    document.getElementById('tax').textContent = tax.toFixed(2);
+    document.getElementById('total').textContent = total.toFixed(2);
+}
+
+function renderEvents() {
+    if (allEvents.length === 0) {
+        document.getElementById('tabEvents').textContent = '// No events yet';
+        return;
+    }
+
+    document.getElementById('tabEvents').innerHTML =
+        '<div class="event-banner"><span class="pulse"></span> ' + allEvents.length + ' Event(s) Published</div>' +
+        allEvents.map((e, i) => `// Event ${i + 1}\n` + JSON.stringify(e, null, 2)).join('\n\n');
+}
+
+async function submitCheckout(e) {
+    e.preventDefault();
+
+    if (!cartData.items || cartData.items.length === 0) {
+        alert('Please add items to cart before checkout');
+        return;
+    }
+
+    const checkoutData = {
+        shipping_address: {
+            street: document.getElementById('street').value,
+            city: document.getElementById('city').value,
+            state: document.getElementById('state').value,
+            zip: document.getElementById('zip').value
+        },
+        payment_method: document.getElementById('cardNumber').value,
+        customer_email: document.getElementById('customerEmail').value
+    };
+
+    document.getElementById('tabRequest').textContent = JSON.stringify({
+        method: 'POST',
+        url: '/api/checkout',
+        headers: { 'Content-Type': 'application/json', 'X-Session-ID': sessionId },
+        body: checkoutData
+    }, null, 2);
+
+    document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-pending">Processing...</span>';
+
+    try {
+        const response = await fetch('/api/checkout', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-Session-ID': sessionId },
+            body: JSON.stringify(checkoutData)
+        });
+
+        const data = await response.json();
+        document.getElementById('tabResponse').textContent = JSON.stringify(data, null, 2);
+
+        if (response.ok) {
+            document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-success">Order Complete!</span>';
+
+            // Clear cart display
+            cartData = { items: [], subtotal: 0 };
+            renderCart();
+
+            // Add checkout events
+            allEvents.push({
+                event_type: "order.created",
+                timestamp: new Date().toISOString(),
+                topic: "ecommerce.orders",
+                data: { order_id: data.confirmation_number }
+            });
+            allEvents.push({
+                event_type: "checkout.completed",
+                timestamp: new Date().toISOString(),
+                topic: "ecommerce.cart",
+                data: {
+                    session_id: sessionId,
+                    order_id: data.confirmation_number,
+                    total: data.order?.total,
+                    customer_email: checkoutData.customer_email
+                }
+            });
+            renderEvents();
+        } else {
+            document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-error">Failed</span>';
+        }
+
+        showTab('response');
+    } catch (err) {
+        document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-error">Failed</span>';
+        document.getElementById('tabResponse').textContent = err.message;
+    }
+}
+
+function showTab(tab) {
+    document.querySelectorAll('.result-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.result-content').forEach(c => c.classList.remove('active'));
+    document.querySelector(`.result-tab[onclick="showTab('${tab}')"]`).classList.add('active');
+    document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+}
+</script>
+{% endblock %}

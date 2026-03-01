@@ -1,0 +1,494 @@
+{% extends "base.html" %}
+
+{% block title %}Password Reset Demo - Flask E-Commerce{% endblock %}
+
+{% block extra_styles %}
+.demo-header {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    padding: 40px 20px;
+    text-align: center;
+}
+.demo-header h1 { font-size: 2.5rem; margin-bottom: 10px; }
+.demo-header p { font-size: 1.2rem; opacity: 0.9; }
+.demo-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin: 30px 0;
+}
+@media (max-width: 1000px) {
+    .demo-container { grid-template-columns: 1fr; }
+}
+.panel {
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+.panel-header {
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.panel-header.step1 { background: linear-gradient(90deg, #667eea, #764ba2); color: white; }
+.panel-header.step2 { background: linear-gradient(90deg, #f093fb, #f5576c); color: white; }
+.panel-header.dark { background: #1a1a2e; color: white; }
+.panel-header h2 { margin: 0; font-size: 1.3rem; }
+.panel-body { padding: 25px; }
+.form-group { margin-bottom: 20px; }
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #444;
+    font-size: 0.95rem;
+}
+.form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+}
+.form-group input:focus {
+    outline: none;
+    border-color: #667eea;
+}
+.form-group input.success {
+    border-color: #28a745;
+    background: #f8fff8;
+}
+.form-group .hint {
+    font-size: 0.85rem;
+    color: #666;
+    margin-top: 5px;
+}
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+.btn-primary { background: #667eea; color: white; }
+.btn-primary:hover { background: #5a6fd6; }
+.btn-success { background: #28a745; color: white; }
+.btn-success:hover { background: #218838; }
+.btn-secondary { background: #6c757d; color: white; }
+.btn-secondary:hover { background: #5a6268; }
+.btn-pink { background: linear-gradient(90deg, #f093fb, #f5576c); color: white; }
+.btn-pink:hover { opacity: 0.9; }
+.btn-sm { padding: 8px 16px; font-size: 0.9rem; }
+.btn-block { width: 100%; }
+.btn-group { display: flex; gap: 10px; margin-top: 20px; }
+.step-badge {
+    background: rgba(255,255,255,0.2);
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+}
+.flow-arrow {
+    text-align: center;
+    padding: 20px;
+    color: #667eea;
+    font-size: 2rem;
+}
+.info-box {
+    background: #e7f3ff;
+    border: 1px solid #b6d4fe;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+.info-box h4 {
+    margin: 0 0 8px 0;
+    color: #0c5460;
+    font-size: 0.95rem;
+}
+.info-box p {
+    margin: 0;
+    color: #0c5460;
+    font-size: 0.9rem;
+}
+.warning-box {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+.warning-box h4 {
+    margin: 0 0 8px 0;
+    color: #856404;
+}
+.warning-box p {
+    margin: 0;
+    color: #856404;
+    font-size: 0.9rem;
+}
+.token-display {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 15px;
+    border-radius: 8px;
+    font-family: monospace;
+    word-break: break-all;
+    margin: 15px 0;
+}
+.token-label {
+    color: #888;
+    font-size: 0.8rem;
+    margin-bottom: 5px;
+}
+.result-tabs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+.result-tab {
+    padding: 10px 20px;
+    background: #e9ecef;
+    border: none;
+    border-radius: 5px 5px 0 0;
+    cursor: pointer;
+    font-weight: 500;
+}
+.result-tab.active { background: #2d2d2d; color: white; }
+.result-content {
+    display: none;
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 20px;
+    border-radius: 0 5px 5px 5px;
+    font-family: 'Monaco', 'Menlo', monospace;
+    font-size: 0.85rem;
+    white-space: pre-wrap;
+    min-height: 350px;
+    max-height: 500px;
+    overflow: auto;
+}
+.result-content.active { display: block; }
+.status-badge {
+    display: inline-block;
+    padding: 6px 15px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+.status-success { background: #d4edda; color: #155724; }
+.status-error { background: #f8d7da; color: #721c24; }
+.status-pending { background: #fff3cd; color: #856404; }
+.event-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px;
+    background: linear-gradient(90deg, #f093fb, #f5576c);
+    color: white;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    font-weight: 500;
+}
+.event-banner .pulse {
+    width: 12px;
+    height: 12px;
+    background: white;
+    border-radius: 50%;
+    animation: pulse 1s ease-in-out infinite;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(1.3); }
+}
+.success-message {
+    background: #d4edda;
+    border: 1px solid #c3e6cb;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    margin: 20px 0;
+}
+.success-message h3 {
+    color: #155724;
+    margin: 0 0 10px 0;
+}
+.success-message p {
+    color: #155724;
+    margin: 0;
+}
+{% endblock %}
+
+{% block content %}
+<div class="demo-header">
+    <h1>Password Reset Demo</h1>
+    <p>Complete 2-step password reset flow with token validation</p>
+</div>
+
+<div class="container">
+    <div class="demo-container">
+        <!-- Forms Panel -->
+        <div>
+            <!-- Step 1: Request Reset -->
+            <div class="panel" style="margin-bottom: 25px;">
+                <div class="panel-header step1">
+                    <h2>Step 1: Request Reset</h2>
+                    <span class="step-badge">Email Verification</span>
+                </div>
+                <div class="panel-body">
+                    <div class="info-box">
+                        <h4>How it works</h4>
+                        <p>Enter an email address to request a password reset. In production, this sends an email with a secure link. For this demo, the token is returned directly.</p>
+                    </div>
+
+                    <form id="requestForm" onsubmit="submitRequest(event)">
+                        <div class="form-group">
+                            <label>Email Address</label>
+                            <input type="email" id="requestEmail" placeholder="user@example.com" required>
+                        </div>
+                        <div class="btn-group">
+                            <button type="submit" class="btn btn-primary" style="flex: 2;">Request Reset</button>
+                            <button type="button" class="btn btn-success" onclick="randomizeEmail()">Random Email</button>
+                        </div>
+                    </form>
+
+                    <div id="tokenDisplay" style="display: none;">
+                        <div class="token-label">Reset Token (auto-filled in Step 2):</div>
+                        <div class="token-display" id="tokenValue"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flow-arrow">&#8595;</div>
+
+            <!-- Step 2: Confirm Reset -->
+            <div class="panel">
+                <div class="panel-header step2">
+                    <h2>Step 2: Set New Password</h2>
+                    <span class="step-badge">Password Update</span>
+                </div>
+                <div class="panel-body">
+                    <div class="warning-box">
+                        <h4>Security Note</h4>
+                        <p>In production, tokens are only valid for a limited time (usually 1 hour) and can only be used once.</p>
+                    </div>
+
+                    <form id="confirmForm" onsubmit="submitConfirm(event)">
+                        <div class="form-group">
+                            <label>Reset Token</label>
+                            <input type="text" id="resetToken" placeholder="Complete Step 1 to get token" required>
+                            <div class="hint">Token from Step 1 or email link</div>
+                        </div>
+                        <div class="form-group">
+                            <label>New Password</label>
+                            <input type="password" id="newPassword" value="SecurePassword123!" required>
+                            <div class="hint">Minimum 8 characters</div>
+                        </div>
+                        <div class="form-group">
+                            <label>Confirm Password</label>
+                            <input type="password" id="confirmPassword" value="SecurePassword123!" required>
+                        </div>
+                        <button type="submit" class="btn btn-pink btn-block">Reset Password</button>
+                    </form>
+
+                    <div id="successMessage" style="display: none;">
+                        <div class="success-message">
+                            <h3>Password Reset Successful!</h3>
+                            <p>The password has been updated. User can now log in with new credentials.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Panel -->
+        <div class="panel" style="position: sticky; top: 100px; align-self: start;">
+            <div class="panel-header dark">
+                <h2>API Activity</h2>
+                <div id="statusBadge"></div>
+            </div>
+            <div class="panel-body">
+                <div class="result-tabs">
+                    <button class="result-tab active" onclick="showTab('request')">Request</button>
+                    <button class="result-tab" onclick="showTab('response')">Response</button>
+                    <button class="result-tab" onclick="showTab('events')">Events</button>
+                </div>
+                <div id="tabRequest" class="result-content active">// Submit Step 1 or Step 2 to see the API request</div>
+                <div id="tabResponse" class="result-content">// API response will appear here</div>
+                <div id="tabEvents" class="result-content">// Kafka events will appear here</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const firstNames = ["James", "Mary", "John", "Patricia", "Robert", "Jennifer", "Michael", "Linda", "David", "Sarah", "Emily", "Daniel"];
+const lastNames = ["Smith", "Johnson", "Williams", "Brown", "Jones", "Garcia", "Miller", "Davis", "Wilson", "Taylor", "Anderson", "Moore"];
+const emailDomains = ["gmail.com", "yahoo.com", "outlook.com", "hotmail.com", "icloud.com"];
+
+const random = arr => arr[Math.floor(Math.random() * arr.length)];
+const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+let allEvents = [];
+
+// Initialize
+document.addEventListener('DOMContentLoaded', () => {
+    randomizeEmail();
+});
+
+function randomizeEmail() {
+    const firstName = random(firstNames);
+    const lastName = random(lastNames);
+    const domain = random(emailDomains);
+    const formats = [
+        `${firstName.toLowerCase()}.${lastName.toLowerCase()}@${domain}`,
+        `${firstName.toLowerCase()}${lastName.toLowerCase()}@${domain}`,
+        `${firstName.toLowerCase()}${randomInt(1, 99)}@${domain}`
+    ];
+    document.getElementById('requestEmail').value = random(formats);
+}
+
+async function submitRequest(e) {
+    e.preventDefault();
+
+    const email = document.getElementById('requestEmail').value;
+    const requestData = { email };
+
+    document.getElementById('tabRequest').textContent = JSON.stringify({
+        method: 'POST',
+        url: '/api/auth/password-reset/request',
+        headers: { 'Content-Type': 'application/json' },
+        body: requestData
+    }, null, 2);
+
+    document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-pending">Sending...</span>';
+
+    try {
+        const response = await fetch('/api/auth/password-reset/request', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestData)
+        });
+
+        const data = await response.json();
+        document.getElementById('tabResponse').textContent = JSON.stringify(data, null, 2);
+
+        if (response.ok) {
+            document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-success">Email Sent!</span>';
+
+            // Show and auto-fill token
+            if (data.demo_token) {
+                document.getElementById('tokenDisplay').style.display = 'block';
+                document.getElementById('tokenValue').textContent = data.demo_token;
+                document.getElementById('resetToken').value = data.demo_token;
+                document.getElementById('resetToken').classList.add('success');
+            }
+
+            // Add event
+            const event = {
+                event_type: "auth.password_reset_requested",
+                timestamp: new Date().toISOString(),
+                topic: "ecommerce.auth",
+                data: {
+                    email: email,
+                    token_prefix: data.demo_token ? data.demo_token.substring(0, 8) + "..." : "xxx..."
+                }
+            };
+            allEvents.push(event);
+            renderEvents();
+        } else {
+            document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-error">Error</span>';
+        }
+
+        showTab('response');
+    } catch (err) {
+        document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-error">Failed</span>';
+        document.getElementById('tabResponse').textContent = err.message;
+    }
+}
+
+async function submitConfirm(e) {
+    e.preventDefault();
+
+    const token = document.getElementById('resetToken').value;
+    const newPassword = document.getElementById('newPassword').value;
+    const confirmPassword = document.getElementById('confirmPassword').value;
+
+    if (newPassword !== confirmPassword) {
+        alert('Passwords do not match!');
+        return;
+    }
+
+    const requestData = { token, new_password: newPassword, confirm_password: confirmPassword };
+
+    document.getElementById('tabRequest').textContent = JSON.stringify({
+        method: 'POST',
+        url: '/api/auth/password-reset/confirm',
+        headers: { 'Content-Type': 'application/json' },
+        body: { token, new_password: '********', confirm_password: '********' }
+    }, null, 2);
+
+    document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-pending">Resetting...</span>';
+
+    try {
+        const response = await fetch('/api/auth/password-reset/confirm', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(requestData)
+        });
+
+        const data = await response.json();
+        document.getElementById('tabResponse').textContent = JSON.stringify(data, null, 2);
+
+        if (response.ok && data.success) {
+            document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-success">Password Reset!</span>';
+            document.getElementById('successMessage').style.display = 'block';
+
+            // Add event
+            const event = {
+                event_type: "auth.password_reset_completed",
+                timestamp: new Date().toISOString(),
+                topic: "ecommerce.auth",
+                data: { email: data.email }
+            };
+            allEvents.push(event);
+            renderEvents();
+        } else {
+            document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-error">Failed</span>';
+            document.getElementById('successMessage').style.display = 'none';
+        }
+
+        showTab('response');
+    } catch (err) {
+        document.getElementById('statusBadge').innerHTML = '<span class="status-badge status-error">Failed</span>';
+        document.getElementById('tabResponse').textContent = err.message;
+    }
+}
+
+function renderEvents() {
+    if (allEvents.length === 0) {
+        document.getElementById('tabEvents').textContent = '// No events yet';
+        return;
+    }
+
+    document.getElementById('tabEvents').innerHTML =
+        '<div class="event-banner"><span class="pulse"></span> ' + allEvents.length + ' Event(s) Published</div>' +
+        allEvents.map((e, i) => `// Event ${i + 1}\n` + JSON.stringify(e, null, 2)).join('\n\n');
+}
+
+function showTab(tab) {
+    document.querySelectorAll('.result-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.result-content').forEach(c => c.classList.remove('active'));
+    document.querySelector(`.result-tab[onclick="showTab('${tab}')"]`).classList.add('active');
+    document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+}
+</script>
+{% endblock %}

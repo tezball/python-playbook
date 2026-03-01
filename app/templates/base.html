@@ -68,6 +68,63 @@
             color: white;
             border-bottom-color: #667eea;
         }
+        .nav-dropdown {
+            position: relative;
+        }
+        .nav-dropdown-toggle {
+            color: #ccc;
+            text-decoration: none;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+        .nav-dropdown-toggle:hover {
+            color: white;
+            background: rgba(255,255,255,0.1);
+        }
+        .nav-dropdown-toggle.active {
+            color: white;
+            border-bottom-color: #667eea;
+        }
+        .nav-dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: #1a1a2e;
+            min-width: 200px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            z-index: 1001;
+        }
+        .nav-dropdown:hover .nav-dropdown-menu {
+            display: block;
+        }
+        .nav-dropdown-menu a {
+            display: block;
+            padding: 12px 20px;
+            color: #ccc;
+            text-decoration: none;
+            border-bottom: none;
+            transition: all 0.2s;
+        }
+        .nav-dropdown-menu a:hover {
+            background: #667eea;
+            color: white;
+        }
+        .nav-dropdown-menu a .demo-label {
+            font-size: 0.75rem;
+            color: #888;
+            display: block;
+            margin-top: 2px;
+        }
+        .nav-dropdown-menu a:hover .demo-label {
+            color: rgba(255,255,255,0.8);
+        }
         .nav-health {
             display: flex;
             align-items: center;
@@ -162,6 +219,25 @@
                 <li><a href="/" class="{% if active_page == 'home' %}active{% endif %}">Home</a></li>
                 <li><a href="/lesson" class="{% if active_page == 'lesson' %}active{% endif %}">HTTP Lesson</a></li>
                 <li><a href="/api-explorer" class="{% if active_page == 'api-explorer' %}active{% endif %}">API Explorer</a></li>
+                <li class="nav-dropdown">
+                    <span class="nav-dropdown-toggle {% if active_page in ['demo-order', 'demo-cart', 'demo-reset'] %}active{% endif %}">
+                        Interactive Demos &#9662;
+                    </span>
+                    <div class="nav-dropdown-menu">
+                        <a href="/demo/order">
+                            Create Order
+                            <span class="demo-label">Build & submit orders</span>
+                        </a>
+                        <a href="/demo/cart">
+                            Cart & Checkout
+                            <span class="demo-label">Shopping flow</span>
+                        </a>
+                        <a href="/demo/reset">
+                            Password Reset
+                            <span class="demo-label">2-step auth flow</span>
+                        </a>
+                    </div>
+                </li>
                 <li><a href="/health" target="_blank">Health</a></li>
             </ul>
             <div class="nav-health">
@@ -179,6 +255,9 @@
             <a href="/">Home</a>
             <a href="/lesson">HTTP Lesson</a>
             <a href="/api-explorer">API Explorer</a>
+            <a href="/demo/order">Order Demo</a>
+            <a href="/demo/cart">Cart Demo</a>
+            <a href="/demo/reset">Reset Demo</a>
             <a href="/health">Health Check</a>
         </div>
     </footer>
