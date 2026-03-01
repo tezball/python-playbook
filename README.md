@@ -169,6 +169,8 @@ curl -X POST http://localhost:5000/api/checkout \
 - **Flask 3.0** - Web framework
 - **MongoDB 7.0** - Database
 - **PyMongo** - MongoDB driver
+- **Apache Kafka** - Message queue for event-driven architecture
+- **kafka-python** - Kafka client library
 - **Gunicorn** - WSGI server
 - **Docker** - Containerization
 
@@ -208,16 +210,52 @@ tests/
 
 See [docs/testing.md](docs/testing.md) for detailed testing documentation.
 
+## Event-Driven Architecture
+
+This project uses **Apache Kafka** for event-driven communication between services.
+
+### Event Topics
+
+| Topic | Description |
+|-------|-------------|
+| `ecommerce.orders` | Order lifecycle events |
+| `ecommerce.cart` | Cart and checkout events |
+| `ecommerce.auth` | Authentication events |
+| `ecommerce.notifications` | Email/notification events |
+
+### Events Published
+
+| Event Type | When Published |
+|------------|----------------|
+| `order.created` | New order is created |
+| `order.updated` | Order is modified |
+| `order.status_changed` | Order status changes |
+| `order.deleted` | Order is deleted |
+| `cart.item_added` | Item added to cart |
+| `cart.item_removed` | Item removed from cart |
+| `checkout.completed` | Checkout process completes |
+| `auth.password_reset_requested` | Password reset initiated |
+| `auth.password_reset_completed` | Password successfully reset |
+
+### View Event Consumer Logs
+
+```bash
+# View consumer processing events
+docker compose logs -f event-consumer
+```
+
 ## Learning Topics Covered
 
 1. **Domain-Driven Design (DDD)**: Layered architecture with clear boundaries
 2. **HTTP Methods**: GET, POST, PUT, PATCH, DELETE
 3. **RESTful API Design**: Resource-based URLs, proper status codes
 4. **MongoDB**: Document database with PyMongo
-5. **Flask Blueprints**: Modular route organization
-6. **Repository Pattern**: Abstracted data access
-7. **Service Layer**: Business logic encapsulation
-8. **Testing**: Unit and integration tests with pytest
+5. **Apache Kafka**: Message queue for event-driven architecture
+6. **Flask Blueprints**: Modular route organization
+7. **Repository Pattern**: Abstracted data access
+8. **Service Layer**: Business logic encapsulation
+9. **Event-Driven Architecture**: Publish/subscribe pattern with Kafka
+10. **Testing**: Unit and integration tests with pytest
 
 ## Development
 
@@ -241,5 +279,6 @@ MONGO_URI=mongodb://localhost:27017/ecommerce python -m app.main
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `MONGO_URI` | MongoDB connection string | `mongodb://mongodb:27017/ecommerce` |
+| `KAFKA_BOOTSTRAP_SERVERS` | Kafka broker address | `kafka:9092` |
 | `FLASK_ENV` | Flask environment | `development` |
 | `FLASK_DEBUG` | Enable debug mode | `1` |

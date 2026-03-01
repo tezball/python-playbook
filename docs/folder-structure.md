@@ -38,7 +38,9 @@ python-playbook/
 │   │
 │   ├── infrastructure/           # Infrastructure Layer
 │   │   ├── __init__.py
-│   │   └── database.py           # MongoDB connection
+│   │   ├── database.py           # MongoDB connection
+│   │   ├── events.py             # Kafka event producer
+│   │   └── consumer.py           # Kafka event consumer worker
 │   │
 │   ├── templates/                # HTML templates (Jinja2)
 │   │   ├── base.html             # Common layout with nav
@@ -149,6 +151,43 @@ class Database:
     def health_check(self) -> dict:
         self._client.admin.command("ping")
         return {"status": "healthy", "connected": True}
+```
+
+#### Event Producer (`events.py`)
+Publishes domain events to Kafka:
+
+```python
+class EventProducer:
+    TOPIC_ORDERS = "ecommerce.orders"
+
+    def publish(self, topic: str, event_type: str, data: dict) -> bool:
+        event = {
+            "event_type": event_type,
+            "timestamp": datetime.utcnow().isoformat(),
+            "data": data
+        }
+        self._producer.send(topic, value=event)
+
+    def order_created(self, order: dict) -> bool:
+        return self.publish(self.TOPIC_ORDERS, "order.created", order)
+```
+
+#### Event Consumer (`consumer.py`)
+Processes domain events from Kafka:
+
+```python
+class EventConsumer:
+    TOPICS = ["ecommerce.orders", "ecommerce.cart"]
+
+    def _register_handlers(self):
+        self.handlers = {
+            "order.created": self._handle_order_created,
+            "checkout.completed": self._handle_checkout_completed,
+        }
+
+    def _handle_order_created(self, data, timestamp):
+        # Send confirmation email, update inventory, etc.
+        pass
 ```
 
 ## Why This Structure?
@@ -292,5 +331,6 @@ To add a new domain (e.g., "products"):
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `MONGO_URI` | MongoDB connection string | `mongodb://localhost:27017/ecommerce` |
+| `KAFKA_BOOTSTRAP_SERVERS` | Kafka broker address | `localhost:9092` |
 | `FLASK_ENV` | Flask environment | `development` |
 | `FLASK_DEBUG` | Enable debug mode | `0` |

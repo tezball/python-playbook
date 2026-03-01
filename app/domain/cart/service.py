@@ -8,6 +8,7 @@ from typing import Optional
 from .models import Cart, CartItem
 from .repository import CartRepository
 from app.domain.orders.service import OrderService
+from app.infrastructure import event_producer
 
 
 class CartService:
@@ -58,6 +59,13 @@ class CartService:
 
         self.repository.save(cart)
 
+        # Publish cart.item_added event
+        event_producer.cart_item_added(
+            session_id=session_id,
+            item=item.to_dict(),
+            cart_total=cart.subtotal
+        )
+
         return {
             "items": [i.to_dict() for i in cart.items],
             "subtotal": cart.subtotal
@@ -80,6 +88,13 @@ class CartService:
 
         cart.remove_item(product_id)
         self.repository.save(cart)
+
+        # Publish cart.item_removed event
+        event_producer.cart_item_removed(
+            session_id=session_id,
+            product_id=product_id,
+            cart_total=cart.subtotal
+        )
 
         return {
             "items": [i.to_dict() for i in cart.items],
@@ -123,15 +138,24 @@ class CartService:
         # Clear the cart
         self.repository.delete(session_id)
 
+        # Build order result
+        order_result = {
+            **order,
+            "payment_method": payment_method[:4] + "****" if len(payment_method) > 4 else "****",
+            "subtotal": subtotal,
+            "tax": tax,
+            "total": total
+        }
+
+        # Publish checkout.completed event
+        event_producer.checkout_completed(
+            session_id=session_id,
+            order=order_result
+        )
+
         return {
             "message": "Order placed successfully",
-            "order": {
-                **order,
-                "payment_method": payment_method[:4] + "****" if len(payment_method) > 4 else "****",
-                "subtotal": subtotal,
-                "tax": tax,
-                "total": total
-            },
+            "order": order_result,
             "confirmation_number": order["order_id"]
         }
 

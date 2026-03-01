@@ -7,7 +7,7 @@ and various HTTP methods through real-world use cases.
 
 from flask import Flask
 
-from app.infrastructure import db
+from app.infrastructure import db, event_producer
 from app.api import orders_bp, cart_bp, auth_bp, health_bp, pages_bp
 
 
@@ -21,6 +21,9 @@ def create_app() -> Flask:
 
     # Initialize database
     db.init_app(app)
+
+    # Initialize event producer (Kafka)
+    event_producer.init_app(app)
 
     # Register blueprints
     app.register_blueprint(pages_bp)      # Page routes (/, /lesson, /api-explorer)

@@ -7,6 +7,7 @@ Business logic for order management.
 from typing import Optional
 from .models import Order
 from .repository import OrderRepository
+from app.infrastructure import event_producer
 
 
 class OrderService:
@@ -73,7 +74,23 @@ class OrderService:
             customer_email=customer_email
         )
         self.repository.save(order)
-        return order.to_dict()
+
+        order_dict = order.to_dict()
+
+        # Publish order.created event
+        event_producer.order_created(order_dict)
+
+        # Send notification event for order confirmation email
+        event_producer.send_notification(
+            notification_type="order_confirmation",
+            recipient=customer_email,
+            data={
+                "order_id": order.order_id,
+                "total": order.total
+            }
+        )
+
+        return order_dict
 
     def update_order(self, order_id: str, data: dict) -> Optional[dict]:
         """
@@ -90,6 +107,8 @@ class OrderService:
         if not existing:
             return None
 
+        old_status = existing.status
+
         # Create new order from data, preserving ID and timestamps
         updated = Order.create(
             items=data.get("items", []),
@@ -102,7 +121,17 @@ class OrderService:
         updated.notes = data.get("notes", existing.notes)
 
         self.repository.update(updated)
-        return updated.to_dict()
+
+        updated_dict = updated.to_dict()
+
+        # Publish order.updated event
+        event_producer.order_updated(updated_dict, data)
+
+        # Check if status changed
+        if updated.status != old_status:
+            event_producer.order_status_changed(order_id, old_status, updated.status)
+
+        return updated_dict
 
     def patch_order(self, order_id: str, data: dict) -> Optional[dict]:
         """
@@ -119,6 +148,8 @@ class OrderService:
         if not order:
             return None
 
+        old_status = order.status
+
         # Only update allowed fields
         if "status" in data:
             order.update_status(data["status"])
@@ -129,7 +160,17 @@ class OrderService:
             order.shipping_address = ShippingAddress.from_dict(data["shipping_address"])
 
         self.repository.update(order)
-        return order.to_dict()
+
+        order_dict = order.to_dict()
+
+        # Publish order.updated event
+        event_producer.order_updated(order_dict, data)
+
+        # Check if status changed
+        if order.status != old_status:
+            event_producer.order_status_changed(order_id, old_status, order.status)
+
+        return order_dict
 
     def delete_order(self, order_id: str) -> bool:
         """
@@ -141,7 +182,13 @@ class OrderService:
         Returns:
             True if deleted, False if not found
         """
-        return self.repository.delete(order_id)
+        deleted = self.repository.delete(order_id)
+
+        if deleted:
+            # Publish order.deleted event
+            event_producer.order_deleted(order_id)
+
+        return deleted
 
     def get_stats(self) -> dict:
         """

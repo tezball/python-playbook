@@ -7,6 +7,7 @@ Business logic for authentication and password reset.
 from typing import Optional
 from .models import PasswordResetToken
 from .repository import UserRepository, PasswordResetRepository
+from app.infrastructure import event_producer
 
 
 class AuthService:
@@ -33,6 +34,9 @@ class AuthService:
         # Create token regardless of whether user exists (security best practice)
         token = PasswordResetToken.create(email)
         self.token_repo.save(token)
+
+        # Publish password reset requested event
+        event_producer.password_reset_requested(email=email, token=token.token)
 
         return {
             "message": "If an account exists with this email, a reset link has been sent.",
@@ -94,6 +98,9 @@ class AuthService:
 
         # Update password
         self.user_repo.update_password(reset_token.email, new_password)
+
+        # Publish password reset completed event
+        event_producer.password_reset_completed(email=reset_token.email)
 
         return {
             "success": True,
