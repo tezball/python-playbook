@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+
+{% block title %}Flask E-Commerce Demo - Home{% endblock %}
+
+{% block extra_styles %}
+.hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 60px 20px;
+    text-align: center;
+}
+.hero h1 {
+    font-size: 2.8rem;
+    margin-bottom: 15px;
+}
+.hero p {
+    font-size: 1.3rem;
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto;
+}
+.features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin: 30px 0;
+}
+.feature-card {
+    background: white;
+    border-radius: 8px;
+    padding: 30px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+.feature-card h3 {
+    color: #667eea;
+    margin-bottom: 15px;
+    font-size: 1.3rem;
+}
+.feature-card p {
+    color: #666;
+    margin-bottom: 20px;
+}
+.feature-card a {
+    display: inline-block;
+    background: #667eea;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+.feature-card a:hover {
+    background: #5a6fd6;
+}
+.endpoints-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+}
+.endpoints-table th,
+.endpoints-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #eee;
+}
+.endpoints-table th {
+    background: #f8f9fa;
+    font-weight: 600;
+    color: #333;
+}
+.endpoints-table tr:hover {
+    background: #f8f9fa;
+}
+.method-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-weight: bold;
+    font-size: 0.8rem;
+    font-family: monospace;
+}
+.get { background: #61affe; color: white; }
+.post { background: #49cc90; color: white; }
+.put { background: #fca130; color: white; }
+.patch { background: #50e3c2; color: white; }
+.delete { background: #f93e3e; color: white; }
+.endpoint-path {
+    font-family: 'Monaco', 'Menlo', monospace;
+    color: #333;
+}
+.quick-start {
+    background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+    color: white;
+    border-radius: 8px;
+    padding: 30px;
+    margin: 20px 0;
+}
+.quick-start h2 {
+    color: white;
+    border-bottom-color: #667eea;
+}
+.quick-start pre {
+    background: #0d1117;
+    border: 1px solid #30363d;
+}
+.tech-stack {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+}
+.tech-badge {
+    background: #e9ecef;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    color: #333;
+}
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+    <h1>Flask E-Commerce API</h1>
+    <p>Learn Python and Flask by building real-world e-commerce endpoints. Explore HTTP methods, REST APIs, and best practices.</p>
+</div>
+
+<div class="container">
+    <!-- Feature Cards -->
+    <div class="features">
+        <div class="feature-card">
+            <h3>HTTP Methods Lesson</h3>
+            <p>Learn GET, POST, PUT, PATCH, and DELETE through interactive examples. Understand when to use each method and why.</p>
+            <a href="/lesson">Start Learning</a>
+        </div>
+
+        <div class="feature-card">
+            <h3>API Explorer</h3>
+            <p>Test the API endpoints directly in your browser. Create orders, manage carts, and see responses in real-time.</p>
+            <a href="/api-explorer">Explore API</a>
+        </div>
+
+        <div class="feature-card">
+            <h3>Health Dashboard</h3>
+            <p>Monitor the application status, view metrics, and check the health of all services.</p>
+            <a href="/health" target="_blank">View Health</a>
+        </div>
+    </div>
+
+    <!-- Quick Start -->
+    <div class="quick-start">
+        <h2>Quick Start</h2>
+        <p style="margin-bottom: 15px; opacity: 0.9;">Test the API with cURL:</p>
+        <pre><code># Create an order
+curl -X POST http://localhost:5000/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"items": [{"product_id": "p1", "name": "Widget", "quantity": 1, "price": 29.99}],
+       "shipping_address": {"street": "123 Main", "city": "Boston", "state": "MA", "zip": "02101"},
+       "customer_email": "test@example.com"}'
+
+# List all orders
+curl http://localhost:5000/api/orders</code></pre>
+    </div>
+
+    <!-- API Endpoints Overview -->
+    <section class="section">
+        <h2>Available Endpoints</h2>
+
+        <h3 style="margin: 25px 0 15px; color: #333;">Orders</h3>
+        <table class="endpoints-table">
+            <tr>
+                <th>Method</th>
+                <th>Endpoint</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><span class="method-badge get">GET</span></td>
+                <td class="endpoint-path">/api/orders</td>
+                <td>List all orders</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge post">POST</span></td>
+                <td class="endpoint-path">/api/orders</td>
+                <td>Create a new order</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge get">GET</span></td>
+                <td class="endpoint-path">/api/orders/{id}</td>
+                <td>Get order by ID</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge put">PUT</span></td>
+                <td class="endpoint-path">/api/orders/{id}</td>
+                <td>Replace entire order</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge patch">PATCH</span></td>
+                <td class="endpoint-path">/api/orders/{id}</td>
+                <td>Update order fields</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge delete">DELETE</span></td>
+                <td class="endpoint-path">/api/orders/{id}</td>
+                <td>Delete an order</td>
+            </tr>
+        </table>
+
+        <h3 style="margin: 25px 0 15px; color: #333;">Shopping Cart</h3>
+        <table class="endpoints-table">
+            <tr>
+                <th>Method</th>
+                <th>Endpoint</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><span class="method-badge get">GET</span></td>
+                <td class="endpoint-path">/api/cart</td>
+                <td>Get cart contents</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge post">POST</span></td>
+                <td class="endpoint-path">/api/cart/items</td>
+                <td>Add item to cart</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge delete">DELETE</span></td>
+                <td class="endpoint-path">/api/cart/items/{id}</td>
+                <td>Remove from cart</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge post">POST</span></td>
+                <td class="endpoint-path">/api/checkout</td>
+                <td>Complete checkout</td>
+            </tr>
+        </table>
+
+        <h3 style="margin: 25px 0 15px; color: #333;">Authentication</h3>
+        <table class="endpoints-table">
+            <tr>
+                <th>Method</th>
+                <th>Endpoint</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td><span class="method-badge post">POST</span></td>
+                <td class="endpoint-path">/api/auth/password-reset/request</td>
+                <td>Request password reset</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge get">GET</span></td>
+                <td class="endpoint-path">/api/auth/password-reset/validate</td>
+                <td>Validate reset token</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge post">POST</span></td>
+                <td class="endpoint-path">/api/auth/password-reset/confirm</td>
+                <td>Set new password</td>
+            </tr>
+        </table>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="section">
+        <h2>Tech Stack</h2>
+        <p>This project uses the following technologies:</p>
+        <div class="tech-stack">
+            <span class="tech-badge">Python 3.12</span>
+            <span class="tech-badge">Flask 3.0</span>
+            <span class="tech-badge">Gunicorn</span>
+            <span class="tech-badge">Docker</span>
+            <span class="tech-badge">Jinja2 Templates</span>
+        </div>
+    </section>
+</div>
+{% endblock %}

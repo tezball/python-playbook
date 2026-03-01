@@ -1,0 +1,399 @@
+{% extends "base.html" %}
+
+{% block title %}API Explorer - Flask E-Commerce Demo{% endblock %}
+
+{% block extra_styles %}
+.explorer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 20px 0;
+}
+@media (max-width: 900px) {
+    .explorer-grid {
+        grid-template-columns: 1fr;
+    }
+}
+.request-panel, .response-panel {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    overflow: hidden;
+}
+.panel-header {
+    background: #1a1a2e;
+    color: white;
+    padding: 15px 20px;
+    font-weight: 600;
+}
+.panel-body {
+    padding: 20px;
+}
+.endpoint-selector {
+    margin-bottom: 20px;
+}
+.endpoint-selector label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #333;
+}
+.endpoint-selector select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1rem;
+    background: white;
+}
+.method-indicator {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 3px;
+    font-weight: bold;
+    font-size: 0.85rem;
+    margin-right: 10px;
+}
+.get { background: #61affe; color: white; }
+.post { background: #49cc90; color: white; }
+.put { background: #fca130; color: white; }
+.patch { background: #50e3c2; color: white; }
+.delete { background: #f93e3e; color: white; }
+
+.form-group {
+    margin-bottom: 15px;
+}
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #555;
+}
+.form-group input, .form-group textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-family: 'Monaco', 'Menlo', monospace;
+    font-size: 0.9rem;
+}
+.form-group textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+.send-btn {
+    background: #667eea;
+    color: white;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 5px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+    width: 100%;
+}
+.send-btn:hover {
+    background: #5a6fd6;
+}
+.send-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+.response-status {
+    padding: 10px 15px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+    font-weight: 500;
+}
+.status-success {
+    background: #d4edda;
+    color: #155724;
+}
+.status-error {
+    background: #f8d7da;
+    color: #721c24;
+}
+.response-body {
+    background: #2d2d2d;
+    color: #f8f8f2;
+    padding: 15px;
+    border-radius: 5px;
+    font-family: 'Monaco', 'Menlo', monospace;
+    font-size: 0.85rem;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    min-height: 200px;
+    max-height: 400px;
+    overflow-y: auto;
+}
+.examples-section {
+    margin-top: 30px;
+}
+.example-btn {
+    background: #e9ecef;
+    border: 1px solid #ddd;
+    padding: 8px 15px;
+    border-radius: 5px;
+    margin: 5px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+}
+.example-btn:hover {
+    background: #667eea;
+    color: white;
+    border-color: #667eea;
+}
+.header-input {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.header-input input {
+    flex: 1;
+}
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <section class="section">
+        <h2>API Explorer</h2>
+        <p>Test the API endpoints directly from your browser. Select an endpoint, modify the request, and see the response.</p>
+    </section>
+
+    <div class="explorer-grid">
+        <!-- Request Panel -->
+        <div class="request-panel">
+            <div class="panel-header">Request</div>
+            <div class="panel-body">
+                <div class="endpoint-selector">
+                    <label for="endpoint">Select Endpoint</label>
+                    <select id="endpoint" onchange="updateEndpoint()">
+                        <optgroup label="Orders">
+                            <option value="GET|/api/orders|">GET /api/orders - List orders</option>
+                            <option value="POST|/api/orders|order">POST /api/orders - Create order</option>
+                            <option value="GET|/api/orders/{id}|">GET /api/orders/{id} - Get order</option>
+                            <option value="PATCH|/api/orders/{id}|patch">PATCH /api/orders/{id} - Update status</option>
+                            <option value="DELETE|/api/orders/{id}|">DELETE /api/orders/{id} - Delete order</option>
+                        </optgroup>
+                        <optgroup label="Cart & Checkout">
+                            <option value="GET|/api/cart|">GET /api/cart - View cart</option>
+                            <option value="POST|/api/cart/items|cart">POST /api/cart/items - Add to cart</option>
+                            <option value="POST|/api/checkout|checkout">POST /api/checkout - Checkout</option>
+                        </optgroup>
+                        <optgroup label="Password Reset">
+                            <option value="POST|/api/auth/password-reset/request|reset-request">POST - Request reset</option>
+                            <option value="POST|/api/auth/password-reset/confirm|reset-confirm">POST - Confirm reset</option>
+                        </optgroup>
+                        <optgroup label="Health">
+                            <option value="GET|/health|">GET /health - Health check</option>
+                        </optgroup>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Method & URL</label>
+                    <div style="display: flex; gap: 10px; align-items: center;">
+                        <span id="methodBadge" class="method-indicator get">GET</span>
+                        <input type="text" id="urlInput" value="/api/orders" style="flex: 1;">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Headers</label>
+                    <div class="header-input">
+                        <input type="text" id="headerKey" placeholder="Header name" value="Content-Type">
+                        <input type="text" id="headerValue" placeholder="Header value" value="application/json">
+                    </div>
+                    <div class="header-input">
+                        <input type="text" id="sessionHeader" placeholder="Header name" value="X-Session-ID">
+                        <input type="text" id="sessionValue" placeholder="Header value" value="demo-session">
+                    </div>
+                </div>
+
+                <div class="form-group" id="bodyGroup">
+                    <label>Request Body (JSON)</label>
+                    <textarea id="requestBody" placeholder="Enter JSON body..."></textarea>
+                </div>
+
+                <button class="send-btn" onclick="sendRequest()">Send Request</button>
+
+                <div class="examples-section">
+                    <label>Quick Examples:</label>
+                    <div>
+                        <button class="example-btn" onclick="loadExample('order')">Create Order</button>
+                        <button class="example-btn" onclick="loadExample('cart')">Add to Cart</button>
+                        <button class="example-btn" onclick="loadExample('checkout')">Checkout</button>
+                        <button class="example-btn" onclick="loadExample('reset')">Password Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Response Panel -->
+        <div class="response-panel">
+            <div class="panel-header">Response</div>
+            <div class="panel-body">
+                <div id="responseStatus" class="response-status" style="display: none;"></div>
+                <div id="responseBody" class="response-body">// Response will appear here...</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const examples = {
+    order: {
+        body: JSON.stringify({
+            items: [
+                { product_id: "prod_001", name: "Wireless Headphones", quantity: 1, price: 79.99 },
+                { product_id: "prod_002", name: "Phone Case", quantity: 2, price: 19.99 }
+            ],
+            shipping_address: {
+                street: "123 Main Street",
+                city: "Boston",
+                state: "MA",
+                zip: "02101"
+            },
+            customer_email: "customer@example.com"
+        }, null, 2)
+    },
+    cart: {
+        body: JSON.stringify({
+            product_id: "prod_001",
+            name: "Wireless Headphones",
+            quantity: 1,
+            price: 79.99
+        }, null, 2)
+    },
+    checkout: {
+        body: JSON.stringify({
+            shipping_address: {
+                street: "123 Main Street",
+                city: "Boston",
+                state: "MA",
+                zip: "02101"
+            },
+            payment_method: "4242424242424242",
+            customer_email: "customer@example.com"
+        }, null, 2)
+    },
+    patch: {
+        body: JSON.stringify({
+            status: "shipped",
+            notes: "Shipped via FedEx"
+        }, null, 2)
+    },
+    'reset-request': {
+        body: JSON.stringify({
+            email: "user@example.com"
+        }, null, 2)
+    },
+    'reset-confirm': {
+        body: JSON.stringify({
+            token: "YOUR_TOKEN_HERE",
+            new_password: "newSecurePassword123",
+            confirm_password: "newSecurePassword123"
+        }, null, 2)
+    }
+};
+
+function updateEndpoint() {
+    const select = document.getElementById('endpoint');
+    const [method, url, exampleKey] = select.value.split('|');
+
+    document.getElementById('methodBadge').textContent = method;
+    document.getElementById('methodBadge').className = 'method-indicator ' + method.toLowerCase();
+    document.getElementById('urlInput').value = url;
+
+    const bodyGroup = document.getElementById('bodyGroup');
+    if (method === 'GET' || method === 'DELETE') {
+        bodyGroup.style.display = 'none';
+    } else {
+        bodyGroup.style.display = 'block';
+        if (exampleKey && examples[exampleKey]) {
+            document.getElementById('requestBody').value = examples[exampleKey].body;
+        } else {
+            document.getElementById('requestBody').value = '';
+        }
+    }
+}
+
+function loadExample(type) {
+    if (examples[type]) {
+        document.getElementById('requestBody').value = examples[type].body;
+    }
+    if (type === 'order') {
+        document.getElementById('endpoint').value = 'POST|/api/orders|order';
+        updateEndpoint();
+    } else if (type === 'cart') {
+        document.getElementById('endpoint').value = 'POST|/api/cart/items|cart';
+        updateEndpoint();
+    } else if (type === 'checkout') {
+        document.getElementById('endpoint').value = 'POST|/api/checkout|checkout';
+        updateEndpoint();
+    } else if (type === 'reset') {
+        document.getElementById('endpoint').value = 'POST|/api/auth/password-reset/request|reset-request';
+        updateEndpoint();
+    }
+}
+
+async function sendRequest() {
+    const method = document.getElementById('methodBadge').textContent;
+    const url = document.getElementById('urlInput').value;
+    const body = document.getElementById('requestBody').value;
+
+    const headers = {
+        'Content-Type': document.getElementById('headerValue').value
+    };
+
+    const sessionKey = document.getElementById('sessionHeader').value;
+    const sessionVal = document.getElementById('sessionValue').value;
+    if (sessionKey && sessionVal) {
+        headers[sessionKey] = sessionVal;
+    }
+
+    const statusEl = document.getElementById('responseStatus');
+    const bodyEl = document.getElementById('responseBody');
+
+    bodyEl.textContent = '// Loading...';
+    statusEl.style.display = 'none';
+
+    try {
+        const options = {
+            method: method,
+            headers: headers
+        };
+
+        if (method !== 'GET' && method !== 'DELETE' && body) {
+            options.body = body;
+        }
+
+        const response = await fetch(url, options);
+        const data = await response.text();
+
+        statusEl.style.display = 'block';
+        statusEl.className = 'response-status ' + (response.ok ? 'status-success' : 'status-error');
+        statusEl.textContent = `Status: ${response.status} ${response.statusText}`;
+
+        try {
+            const json = JSON.parse(data);
+            bodyEl.textContent = JSON.stringify(json, null, 2);
+        } catch {
+            bodyEl.textContent = data || '(empty response)';
+        }
+    } catch (error) {
+        statusEl.style.display = 'block';
+        statusEl.className = 'response-status status-error';
+        statusEl.textContent = 'Error: Request failed';
+        bodyEl.textContent = error.message;
+    }
+}
+
+// Initialize
+updateEndpoint();
+</script>
+{% endblock %}

@@ -1,0 +1,208 @@
+# Flask E-Commerce API Learning Project
+
+A hands-on learning project demonstrating Python Flask, MongoDB, and Domain-Driven Design (DDD) through real-world e-commerce use cases.
+
+## Prerequisites
+
+- Docker
+- Docker Compose
+
+## Quick Start
+
+```bash
+# Start the application (opens browser automatically)
+./start.sh
+
+# Or manually with docker compose
+docker compose up -d --build
+```
+
+The application will be available at **http://localhost:5000**
+
+## Available Commands
+
+```bash
+./start.sh start    # Start the application (default)
+./start.sh stop     # Stop the application
+./start.sh restart  # Restart the application
+./start.sh logs     # View application logs
+./start.sh build    # Rebuild the Docker image
+```
+
+## Architecture
+
+This project uses **Domain-Driven Design (DDD)** with three layers:
+
+```
+┌─────────────────────────────────────┐
+│           API Layer                 │  ← HTTP endpoints (Flask Blueprints)
+├─────────────────────────────────────┤
+│         Domain Layer                │  ← Business logic (Services, Models)
+├─────────────────────────────────────┤
+│      Infrastructure Layer           │  ← Database, external services
+└─────────────────────────────────────┘
+```
+
+### Project Structure
+
+```
+app/
+├── api/                    # HTTP endpoints
+│   ├── orders.py           # Order CRUD endpoints
+│   ├── cart.py             # Cart & checkout
+│   ├── auth.py             # Password reset
+│   └── health.py           # Health check
+├── domain/                 # Business logic
+│   ├── orders/             # Order domain
+│   ├── cart/               # Cart domain
+│   └── auth/               # Auth domain
+├── infrastructure/         # External services
+│   └── database.py         # MongoDB connection
+└── templates/              # HTML pages
+```
+
+See [docs/folder-structure.md](docs/folder-structure.md) for detailed documentation.
+
+## API Endpoints
+
+### Health Check
+- `GET /health` - Application and database health status
+
+### Orders API
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/orders` | List all orders |
+| POST | `/api/orders` | Create a new order |
+| GET | `/api/orders/{id}` | Get order by ID |
+| PUT | `/api/orders/{id}` | Replace entire order |
+| PATCH | `/api/orders/{id}` | Update order fields |
+| DELETE | `/api/orders/{id}` | Delete an order |
+
+### Shopping Cart
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/cart` | Get cart contents |
+| POST | `/api/cart/items` | Add item to cart |
+| DELETE | `/api/cart/items/{product_id}` | Remove item from cart |
+| POST | `/api/checkout` | Complete checkout |
+
+### Password Reset
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/password-reset/request` | Request password reset |
+| GET | `/api/auth/password-reset/validate` | Validate reset token |
+| POST | `/api/auth/password-reset/confirm` | Set new password |
+
+## Example Usage
+
+### Create an Order
+
+```bash
+curl -X POST http://localhost:5000/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{
+    "items": [{"product_id": "prod_001", "name": "Widget", "quantity": 2, "price": 29.99}],
+    "shipping_address": {"street": "123 Main St", "city": "Springfield", "state": "IL", "zip": "62701"},
+    "customer_email": "customer@example.com"
+  }'
+```
+
+### Check Health (with MongoDB status)
+
+```bash
+curl http://localhost:5000/health
+```
+
+Response:
+```json
+{
+  "status": "healthy",
+  "timestamp": "2024-01-15T10:30:00.000000",
+  "database": {
+    "status": "healthy",
+    "connected": true,
+    "version": "7.0.0",
+    "database": "ecommerce"
+  },
+  "metrics": {
+    "orders": {"total_orders": 5, "pending": 2},
+    "carts": {"active_carts": 3},
+    "auth": {"pending_resets": 1}
+  }
+}
+```
+
+### Complete Checkout Flow
+
+```bash
+# Add to cart
+curl -X POST http://localhost:5000/api/cart/items \
+  -H "Content-Type: application/json" \
+  -H "X-Session-ID: my-session" \
+  -d '{"product_id": "prod_001", "name": "Headphones", "quantity": 1, "price": 79.99}'
+
+# View cart
+curl -H "X-Session-ID: my-session" http://localhost:5000/api/cart
+
+# Checkout
+curl -X POST http://localhost:5000/api/checkout \
+  -H "Content-Type: application/json" \
+  -H "X-Session-ID: my-session" \
+  -d '{
+    "shipping_address": {"street": "123 Main St", "city": "Springfield", "state": "IL", "zip": "62701"},
+    "payment_method": "4242424242424242",
+    "customer_email": "test@example.com"
+  }'
+```
+
+## Web Interface
+
+| Page | URL | Description |
+|------|-----|-------------|
+| Home | `/` | Project overview and quick start |
+| HTTP Lesson | `/lesson` | Interactive HTTP methods tutorial |
+| API Explorer | `/api-explorer` | Test endpoints in browser |
+
+## Tech Stack
+
+- **Python 3.12** - Programming language
+- **Flask 3.0** - Web framework
+- **MongoDB 7.0** - Database
+- **PyMongo** - MongoDB driver
+- **Gunicorn** - WSGI server
+- **Docker** - Containerization
+
+## Learning Topics Covered
+
+1. **Domain-Driven Design (DDD)**: Layered architecture with clear boundaries
+2. **HTTP Methods**: GET, POST, PUT, PATCH, DELETE
+3. **RESTful API Design**: Resource-based URLs, proper status codes
+4. **MongoDB**: Document database with PyMongo
+5. **Flask Blueprints**: Modular route organization
+6. **Repository Pattern**: Abstracted data access
+7. **Service Layer**: Business logic encapsulation
+
+## Development
+
+The application runs with hot-reload enabled. Edit files in the `app/` directory and changes will be reflected automatically.
+
+### Without Docker
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Start MongoDB locally
+mongod --dbpath /path/to/data
+
+# Run the app
+MONGO_URI=mongodb://localhost:27017/ecommerce python -m app.main
+```
+
+## Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `MONGO_URI` | MongoDB connection string | `mongodb://mongodb:27017/ecommerce` |
+| `FLASK_ENV` | Flask environment | `development` |
+| `FLASK_DEBUG` | Enable debug mode | `1` |

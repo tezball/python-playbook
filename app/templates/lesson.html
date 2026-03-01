@@ -1,0 +1,570 @@
+{% extends "base.html" %}
+
+{% block title %}HTTP Methods Lesson - Flask E-Commerce Demo{% endblock %}
+
+{% block extra_styles %}
+.lesson-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px 20px;
+    text-align: center;
+}
+.lesson-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 10px;
+}
+.lesson-header p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+}
+.lesson-nav {
+    background: white;
+    padding: 15px 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    position: sticky;
+    top: 60px;
+    z-index: 99;
+}
+.lesson-nav a {
+    color: #667eea;
+    text-decoration: none;
+    margin-right: 20px;
+    font-weight: 500;
+}
+.lesson-nav a:hover {
+    text-decoration: underline;
+}
+h3 {
+    color: #444;
+    margin: 20px 0 10px;
+}
+.method-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 0.85rem;
+    margin-right: 10px;
+}
+.get { background: #61affe; color: white; }
+.post { background: #49cc90; color: white; }
+.put { background: #fca130; color: white; }
+.patch { background: #50e3c2; color: white; }
+.delete { background: #f93e3e; color: white; }
+
+.endpoint {
+    background: #f8f9fa;
+    border-left: 4px solid #667eea;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 0 4px 4px 0;
+}
+.endpoint-path {
+    font-family: 'Monaco', 'Menlo', monospace;
+    font-size: 1.1rem;
+    color: #333;
+}
+.endpoint-desc {
+    margin-top: 10px;
+    color: #666;
+}
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 15px 0;
+}
+th, td {
+    padding: 12px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+th {
+    background: #f8f9fa;
+    font-weight: 600;
+}
+.concept-box {
+    background: #e7f3ff;
+    border: 1px solid #b6d4fe;
+    border-radius: 4px;
+    padding: 15px;
+    margin: 15px 0;
+}
+.concept-box h4 {
+    color: #0c5460;
+    margin-bottom: 10px;
+}
+.try-it {
+    background: #d4edda;
+    border: 1px solid #c3e6cb;
+    border-radius: 4px;
+    padding: 15px;
+    margin: 15px 0;
+}
+.try-it h4 {
+    color: #155724;
+    margin-bottom: 10px;
+}
+.warning {
+    background: #fff3cd;
+    border: 1px solid #ffc107;
+    border-radius: 4px;
+    padding: 15px;
+    margin: 15px 0;
+}
+{% endblock %}
+
+{% block content %}
+<div class="lesson-header">
+    <h1>Flask HTTP Methods Tutorial</h1>
+    <p>Learn REST API development through a real-world e-commerce example</p>
+</div>
+
+<nav class="lesson-nav">
+    <div class="container">
+        <a href="#concepts">HTTP Concepts</a>
+        <a href="#orders">Orders API</a>
+        <a href="#checkout">Checkout Flow</a>
+        <a href="#password-reset">Password Reset</a>
+        <a href="#try-it">Try It</a>
+    </div>
+</nav>
+
+<div class="container">
+    <!-- HTTP Concepts Section -->
+    <section id="concepts" class="section">
+        <h2>HTTP Methods Overview</h2>
+
+        <div class="concept-box">
+            <h4>What are HTTP Methods?</h4>
+            <p>HTTP methods (also called HTTP verbs) indicate the desired action to be performed on a resource. In REST APIs, we use these methods to perform CRUD operations:</p>
+        </div>
+
+        <table>
+            <tr>
+                <th>Method</th>
+                <th>CRUD Operation</th>
+                <th>Description</th>
+                <th>Idempotent?</th>
+            </tr>
+            <tr>
+                <td><span class="method-badge get">GET</span></td>
+                <td>Read</td>
+                <td>Retrieve a resource or list of resources</td>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge post">POST</span></td>
+                <td>Create</td>
+                <td>Create a new resource</td>
+                <td>No</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge put">PUT</span></td>
+                <td>Update (Full)</td>
+                <td>Replace an entire resource</td>
+                <td>Yes</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge patch">PATCH</span></td>
+                <td>Update (Partial)</td>
+                <td>Modify specific fields of a resource</td>
+                <td>No*</td>
+            </tr>
+            <tr>
+                <td><span class="method-badge delete">DELETE</span></td>
+                <td>Delete</td>
+                <td>Remove a resource</td>
+                <td>Yes</td>
+            </tr>
+        </table>
+
+        <div class="concept-box">
+            <h4>What is Idempotency?</h4>
+            <p>An idempotent operation produces the same result regardless of how many times it's executed. GET, PUT, and DELETE are idempotent - calling them multiple times has the same effect as calling once. POST creates new resources each time, so it's not idempotent.</p>
+        </div>
+    </section>
+
+    <!-- Orders API Section -->
+    <section id="orders" class="section">
+        <h2>Orders API - Full CRUD Example</h2>
+        <p>This section demonstrates all HTTP methods through an order management system.</p>
+
+        <h3>List All Orders</h3>
+        <div class="endpoint">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/orders</span>
+            <p class="endpoint-desc">Retrieve a list of all orders with optional filtering.</p>
+        </div>
+        <pre><code># Python requests example
+import requests
+
+# Get all orders
+response = requests.get("http://localhost:5000/api/orders")
+orders = response.json()
+
+# Filter by status
+response = requests.get("http://localhost:5000/api/orders?status=pending&limit=5")</code></pre>
+
+        <h3>Create an Order</h3>
+        <div class="endpoint">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/orders</span>
+            <p class="endpoint-desc">Create a new order. Returns 201 Created on success.</p>
+        </div>
+        <pre><code># Create a new order
+order_data = {
+    "items": [
+        {"product_id": "prod_001", "name": "Widget", "quantity": 2, "price": 29.99},
+        {"product_id": "prod_002", "name": "Gadget", "quantity": 1, "price": 49.99}
+    ],
+    "shipping_address": {
+        "street": "123 Main St",
+        "city": "Springfield",
+        "state": "IL",
+        "zip": "62701"
+    },
+    "customer_email": "customer@example.com"
+}
+
+response = requests.post(
+    "http://localhost:5000/api/orders",
+    json=order_data
+)
+new_order = response.json()
+print(f"Order created: {new_order['order_id']}")</code></pre>
+
+        <h3>Get a Specific Order</h3>
+        <div class="endpoint">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/orders/{order_id}</span>
+            <p class="endpoint-desc">Retrieve a single order by its ID.</p>
+        </div>
+        <pre><code># Get order details
+order_id = "ord_abc12345"
+response = requests.get(f"http://localhost:5000/api/orders/{order_id}")
+
+if response.status_code == 200:
+    order = response.json()
+elif response.status_code == 404:
+    print("Order not found")</code></pre>
+
+        <h3>Update an Order (Full Replacement)</h3>
+        <div class="endpoint">
+            <span class="method-badge put">PUT</span>
+            <span class="endpoint-path">/api/orders/{order_id}</span>
+            <p class="endpoint-desc">Replace the entire order. All fields must be provided.</p>
+        </div>
+        <pre><code># Full update - replaces entire order
+updated_order = {
+    "items": [
+        {"product_id": "prod_003", "name": "New Item", "quantity": 1, "price": 99.99}
+    ],
+    "shipping_address": {
+        "street": "456 Oak Ave",
+        "city": "Chicago",
+        "state": "IL",
+        "zip": "60601"
+    },
+    "customer_email": "customer@example.com",
+    "status": "processing"
+}
+
+response = requests.put(
+    f"http://localhost:5000/api/orders/{order_id}",
+    json=updated_order
+)</code></pre>
+
+        <h3>Update an Order (Partial)</h3>
+        <div class="endpoint">
+            <span class="method-badge patch">PATCH</span>
+            <span class="endpoint-path">/api/orders/{order_id}</span>
+            <p class="endpoint-desc">Update specific fields only. Great for status updates.</p>
+        </div>
+        <pre><code># Partial update - only change what's needed
+response = requests.patch(
+    f"http://localhost:5000/api/orders/{order_id}",
+    json={"status": "shipped", "notes": "Shipped via FedEx"}
+)</code></pre>
+
+        <div class="concept-box">
+            <h4>PUT vs PATCH</h4>
+            <p><strong>PUT</strong> replaces the entire resource. If you omit a field, it gets removed or set to default.</p>
+            <p><strong>PATCH</strong> updates only the fields you specify. Other fields remain unchanged.</p>
+            <p>Use PUT when you have the complete resource. Use PATCH for partial updates like changing status.</p>
+        </div>
+
+        <h3>Delete an Order</h3>
+        <div class="endpoint">
+            <span class="method-badge delete">DELETE</span>
+            <span class="endpoint-path">/api/orders/{order_id}</span>
+            <p class="endpoint-desc">Cancel/delete an order. Returns 204 No Content on success.</p>
+        </div>
+        <pre><code># Delete an order
+response = requests.delete(f"http://localhost:5000/api/orders/{order_id}")
+
+if response.status_code == 204:
+    print("Order deleted successfully")
+elif response.status_code == 404:
+    print("Order not found")</code></pre>
+    </section>
+
+    <!-- Checkout Flow Section -->
+    <section id="checkout" class="section">
+        <h2>Checkout Flow - Multi-Step Process</h2>
+        <p>A real-world example of using multiple endpoints together to complete a checkout process.</p>
+
+        <h3>Step 1: Add Items to Cart</h3>
+        <div class="endpoint">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/cart/items</span>
+            <p class="endpoint-desc">Add a product to the shopping cart.</p>
+        </div>
+        <pre><code># Add items to cart
+headers = {"X-Session-ID": "session_abc123"}
+
+# Add first item
+response = requests.post(
+    "http://localhost:5000/api/cart/items",
+    headers=headers,
+    json={
+        "product_id": "prod_001",
+        "name": "Wireless Headphones",
+        "quantity": 1,
+        "price": 79.99
+    }
+)
+
+# Add another item
+response = requests.post(
+    "http://localhost:5000/api/cart/items",
+    headers=headers,
+    json={
+        "product_id": "prod_002",
+        "name": "Phone Case",
+        "quantity": 2,
+        "price": 19.99
+    }
+)</code></pre>
+
+        <h3>Step 2: View Cart</h3>
+        <div class="endpoint">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/cart</span>
+            <p class="endpoint-desc">Get current cart contents and totals.</p>
+        </div>
+        <pre><code># View cart
+response = requests.get(
+    "http://localhost:5000/api/cart",
+    headers=headers
+)
+cart = response.json()
+print(f"Subtotal: ${cart['subtotal']}")</code></pre>
+
+        <h3>Step 3: Remove Item (Optional)</h3>
+        <div class="endpoint">
+            <span class="method-badge delete">DELETE</span>
+            <span class="endpoint-path">/api/cart/items/{product_id}</span>
+            <p class="endpoint-desc">Remove a specific item from the cart.</p>
+        </div>
+        <pre><code># Remove item from cart
+response = requests.delete(
+    "http://localhost:5000/api/cart/items/prod_002",
+    headers=headers
+)</code></pre>
+
+        <h3>Step 4: Checkout</h3>
+        <div class="endpoint">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/checkout</span>
+            <p class="endpoint-desc">Process the checkout and create an order.</p>
+        </div>
+        <pre><code># Complete checkout
+checkout_data = {
+    "shipping_address": {
+        "street": "123 Main St",
+        "city": "Springfield",
+        "state": "IL",
+        "zip": "62701"
+    },
+    "payment_method": "4242424242424242",
+    "customer_email": "customer@example.com"
+}
+
+response = requests.post(
+    "http://localhost:5000/api/checkout",
+    headers=headers,
+    json=checkout_data
+)
+
+result = response.json()
+print(f"Order placed! Confirmation: {result['confirmation_number']}")</code></pre>
+    </section>
+
+    <!-- Password Reset Section -->
+    <section id="password-reset" class="section">
+        <h2>Password Reset - Security Flow</h2>
+        <p>Demonstrates a secure password reset flow using tokens.</p>
+
+        <div class="warning">
+            <h4>Security Note</h4>
+            <p>This demo returns tokens in the response for testing purposes. In production, NEVER return tokens in API responses - always send them via email!</p>
+        </div>
+
+        <h3>Step 1: Request Password Reset</h3>
+        <div class="endpoint">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/auth/password-reset/request</span>
+            <p class="endpoint-desc">Request a password reset. Always returns success for security.</p>
+        </div>
+        <pre><code># Request password reset
+response = requests.post(
+    "http://localhost:5000/api/auth/password-reset/request",
+    json={"email": "user@example.com"}
+)
+
+result = response.json()
+# In demo mode, we get the token back
+reset_token = result.get("demo_token")</code></pre>
+
+        <div class="concept-box">
+            <h4>Why Always Return Success?</h4>
+            <p>Returning different responses based on whether an email exists allows attackers to enumerate valid email addresses. Always return the same response regardless of whether the account exists.</p>
+        </div>
+
+        <h3>Step 2: Validate Token</h3>
+        <div class="endpoint">
+            <span class="method-badge get">GET</span>
+            <span class="endpoint-path">/api/auth/password-reset/validate</span>
+            <p class="endpoint-desc">Check if a reset token is valid.</p>
+        </div>
+        <pre><code># Validate the token
+response = requests.get(
+    f"http://localhost:5000/api/auth/password-reset/validate?token={reset_token}"
+)
+
+if response.json().get("valid"):
+    print("Token is valid, proceed with reset")</code></pre>
+
+        <h3>Step 3: Set New Password</h3>
+        <div class="endpoint">
+            <span class="method-badge post">POST</span>
+            <span class="endpoint-path">/api/auth/password-reset/confirm</span>
+            <p class="endpoint-desc">Set the new password using the reset token.</p>
+        </div>
+        <pre><code># Set new password
+response = requests.post(
+    "http://localhost:5000/api/auth/password-reset/confirm",
+    json={
+        "token": reset_token,
+        "new_password": "MyNewSecurePassword123!",
+        "confirm_password": "MyNewSecurePassword123!"
+    }
+)
+
+if response.status_code == 200:
+    print("Password reset successful!")</code></pre>
+    </section>
+
+    <!-- Try It Section -->
+    <section id="try-it" class="section">
+        <h2>Try It Yourself</h2>
+
+        <div class="try-it">
+            <h4>Using cURL</h4>
+            <p>Test the API directly from your terminal, or use the <a href="/api-explorer">API Explorer</a> in your browser.</p>
+        </div>
+
+        <h3>Create an Order</h3>
+        <pre><code>curl -X POST http://localhost:5000/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{
+    "items": [{"product_id": "prod_001", "name": "Test Item", "quantity": 1, "price": 29.99}],
+    "shipping_address": {"street": "123 Test St", "city": "Test City", "state": "TS", "zip": "12345"},
+    "customer_email": "test@example.com"
+  }'</code></pre>
+
+        <h3>List Orders</h3>
+        <pre><code>curl http://localhost:5000/api/orders</code></pre>
+
+        <h3>Update Order Status</h3>
+        <pre><code>curl -X PATCH http://localhost:5000/api/orders/ORDER_ID_HERE \
+  -H "Content-Type: application/json" \
+  -d '{"status": "shipped"}'</code></pre>
+
+        <h3>Complete Checkout Flow</h3>
+        <pre><code># Add to cart
+curl -X POST http://localhost:5000/api/cart/items \
+  -H "Content-Type: application/json" \
+  -H "X-Session-ID: my-session" \
+  -d '{"product_id": "prod_001", "name": "Widget", "quantity": 2, "price": 19.99}'
+
+# View cart
+curl -H "X-Session-ID: my-session" http://localhost:5000/api/cart
+
+# Checkout
+curl -X POST http://localhost:5000/api/checkout \
+  -H "Content-Type: application/json" \
+  -H "X-Session-ID: my-session" \
+  -d '{
+    "shipping_address": {"street": "123 Main St", "city": "Springfield", "state": "IL", "zip": "62701"},
+    "payment_method": "4242424242424242",
+    "customer_email": "test@example.com"
+  }'</code></pre>
+
+        <h3>Health Check</h3>
+        <pre><code>curl http://localhost:5000/health</code></pre>
+    </section>
+
+    <!-- HTTP Status Codes Reference -->
+    <section class="section">
+        <h2>HTTP Status Codes Reference</h2>
+        <table>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>When to Use</th>
+            </tr>
+            <tr>
+                <td>200</td>
+                <td>OK</td>
+                <td>Successful GET, PUT, PATCH requests</td>
+            </tr>
+            <tr>
+                <td>201</td>
+                <td>Created</td>
+                <td>Successful POST request that created a resource</td>
+            </tr>
+            <tr>
+                <td>204</td>
+                <td>No Content</td>
+                <td>Successful DELETE request</td>
+            </tr>
+            <tr>
+                <td>400</td>
+                <td>Bad Request</td>
+                <td>Invalid request body or parameters</td>
+            </tr>
+            <tr>
+                <td>401</td>
+                <td>Unauthorized</td>
+                <td>Missing or invalid authentication</td>
+            </tr>
+            <tr>
+                <td>403</td>
+                <td>Forbidden</td>
+                <td>Authenticated but not authorized</td>
+            </tr>
+            <tr>
+                <td>404</td>
+                <td>Not Found</td>
+                <td>Resource doesn't exist</td>
+            </tr>
+            <tr>
+                <td>500</td>
+                <td>Internal Server Error</td>
+                <td>Server-side error</td>
+            </tr>
+        </table>
+    </section>
+</div>
+{% endblock %}
